@@ -1,0 +1,3048 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carnet de Recettes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #faf7f2;
+            --bg-sidebar: #f3ede2;
+            --bg-card: #ffffff;
+            --accent: #8c4a32;
+            --accent-soft: #f5ebe6;
+            --sage: #4a6354;
+            --sage-soft: #ebf1ed;
+            --text-main: #2b2623;
+            --text-muted: #6e655f;
+            --border: #e4dcd0;
+            --shadow: 0 10px 30px rgba(43, 38, 35, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Police Grand Hotel */
+        .font-script {
+            font-family: 'Grand Hotel', cursive;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+
+        /* ================= SIDEBAR NAVIGATION ================= */
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 24px 22px 16px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 100%);
+        }
+
+        .brand-title {
+            font-size: 2.35rem;
+            color: var(--accent);
+            line-height: 1.05;
+            margin-bottom: 4px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .search-box {
+            margin-top: 14px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 9px 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background-color: #fff;
+            font-family: inherit;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(140, 74, 50, 0.12);
+        }
+
+        .nav-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 14px 28px;
+        }
+
+        .nav-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .nav-scroll::-webkit-scrollbar-thumb {
+            background: #d5cbbd;
+            border-radius: 4px;
+        }
+
+        .category-block {
+            margin-bottom: 20px;
+        }
+
+        .category-title {
+            font-size: 1.7rem;
+            color: var(--sage);
+            padding: 4px 10px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .category-count {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: var(--sage-soft);
+            color: var(--sage);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .recipe-nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .recipe-nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.84rem;
+            padding: 8px 11px;
+            border-radius: 9px;
+            transition: all 0.16s ease;
+        }
+
+        .recipe-nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.75);
+            color: var(--accent);
+        }
+
+        .recipe-nav-link.active {
+            background-color: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(140, 74, 50, 0.22);
+        }
+
+        .nav-kcal {
+            font-size: 0.7rem;
+            opacity: 0.78;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ================= CONTENU PRINCIPAL ================= */
+        .main-area {
+            flex: 1;
+            padding: 32px 36px 56px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .toolbar {
+            width: 100%;
+            max-width: 760px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            gap: 12px;
+        }
+
+        .breadcrumb-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--sage);
+            background: var(--sage-soft);
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .btn-print {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(140, 74, 50, 0.2);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .btn-print:hover {
+            background-color: #743b26;
+            transform: translateY(-1px);
+        }
+
+        /* Fiche recette */
+        .recipe-card {
+            width: 100%;
+            max-width: 760px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 36px 42px;
+            box-shadow: var(--shadow);
+        }
+
+        .recipe-header {
+            border-bottom: 2px solid var(--bg-sidebar);
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+        }
+
+        /* Toujours au début de la recette : le nombre de portions */
+        .portions-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(140, 74, 50, 0.22);
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .recipe-title {
+            font-size: 2.95rem;
+            color: var(--text-main);
+            line-height: 1.08;
+            margin-bottom: 14px;
+        }
+
+        /* Bandeau Macros */
+        .macros-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background-color: var(--bg-page);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .macro-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .macro-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .macro-value {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .macro-value.kcal {
+            color: var(--accent);
+        }
+
+        .macro-note {
+            grid-column: 1 / -1;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-style: italic;
+            border-top: 1px dashed var(--border);
+            padding-top: 6px;
+            margin-top: 2px;
+        }
+
+        /* Corps Ingrédients & Préparation */
+        .recipe-body {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .section-heading {
+            font-size: 2.05rem;
+            color: var(--accent);
+            line-height: 1.1;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 4px;
+        }
+
+        .ingredient-group {
+            margin-bottom: 14px;
+        }
+
+        .ingredient-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .ingredient-group-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--sage);
+            margin-bottom: 6px;
+        }
+
+        .ingredients-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-flow: column;
+            gap: 6px 18px;
+        }
+
+        .ingredients-list li {
+            position: relative;
+            padding-left: 16px;
+            font-size: 0.92rem;
+        }
+
+        .ingredients-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .steps-list {
+            list-style: none;
+            counter-reset: step-counter;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .steps-list li {
+            counter-increment: step-counter;
+            position: relative;
+            padding-left: 34px;
+            font-size: 0.94rem;
+        }
+
+        .steps-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 1px;
+            width: 23px;
+            height: 23px;
+            border-radius: 50%;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .recipe-notes {
+            margin-top: 22px;
+            background-color: var(--sage-soft);
+            border-left: 3px solid var(--sage);
+            padding: 12px 16px;
+            border-radius: 0 10px 10px 0;
+            font-size: 0.87rem;
+            color: #2c3b32;
+        }
+
+        .recipe-notes strong {
+            color: var(--sage);
+        }
+
+        /* Responsive écran mobile/tablette */
+        @media (max-width: 860px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 46vh;
+                position: static;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .main-area {
+                padding: 20px 16px 40px;
+            }
+            .recipe-card {
+                padding: 24px 20px;
+            }
+            .macros-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+
+
+        /* ================= MACRO-SECTIONS ================= */
+        .macro-section {
+            margin-bottom: 18px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.42);
+            overflow: hidden;
+        }
+
+        .macro-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border: none;
+            background: rgba(140, 74, 50, 0.08);
+            color: var(--accent);
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.15s ease;
+        }
+
+        .macro-header:hover {
+            background: rgba(140, 74, 50, 0.14);
+        }
+
+        .macro-title {
+            font-size: 1.85rem;
+            line-height: 1.05;
+            color: var(--accent);
+        }
+
+        .macro-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .macro-body {
+            padding: 10px 8px 6px;
+        }
+
+        .macro-empty {
+            padding: 12px 10px 14px;
+            font-size: 0.8rem;
+            font-style: italic;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .batch-macro-section {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            background: var(--bg-page);
+            margin-bottom: 18px;
+        }
+
+        .batch-macro-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .batch-macro-title {
+            font-size: 2.15rem;
+            line-height: 1.05;
+            color: var(--accent);
+        }
+
+        .batch-macro-actions {
+            display: inline-flex;
+            gap: 6px;
+        }
+
+        .batch-macro-empty {
+            padding: 14px;
+            text-align: center;
+            font-size: 0.84rem;
+            font-style: italic;
+            color: var(--text-muted);
+            background: #fff;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+        }
+
+        /* ================= BOUTON & VUE IMPRESSION GROUPÉE ================= */
+        .btn-batch-nav {
+            margin-top: 10px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 13px;
+            border: 1px solid rgba(74, 99, 84, 0.3);
+            border-radius: 10px;
+            background-color: var(--sage-soft);
+            color: var(--sage);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .btn-batch-nav:hover,
+        .btn-batch-nav.active {
+            background-color: var(--sage);
+            color: #ffffff;
+            border-color: var(--sage);
+        }
+
+        .batch-nav-count {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.75);
+            color: var(--sage);
+        }
+
+        .btn-batch-nav.active .batch-nav-count,
+        .btn-batch-nav:hover .batch-nav-count {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .batch-header {
+            border-bottom: 2px solid var(--bg-sidebar);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+
+        .batch-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .option-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-page);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .option-card:hover {
+            border-color: var(--accent);
+        }
+
+        .option-card.selected {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .option-card input[type="radio"] {
+            margin-top: 3px;
+            accent-color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .option-body {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .option-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .option-desc {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.38;
+        }
+
+        .batch-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .btn-chip {
+            background: #fff;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-chip:hover {
+            border-color: var(--sage);
+            background: var(--sage-soft);
+            color: var(--sage);
+        }
+
+        .batch-groups {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .batch-checklist {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 7px 14px;
+        }
+
+        .batch-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            font-size: 0.83rem;
+        }
+
+        .batch-item:hover {
+            border-color: var(--accent);
+            background: var(--bg-page);
+        }
+
+        .batch-item.checked {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .batch-item-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .batch-item input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .batch-item-title {
+            line-height: 1.25;
+        }
+
+        .size-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            background: var(--sage-soft);
+            color: var(--sage);
+        }
+
+        .size-pill.two-pages {
+            background: #f2e1d5;
+            color: var(--accent);
+        }
+
+        .batch-footer {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 2px solid var(--bg-sidebar);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .batch-summary {
+            font-size: 0.86rem;
+            color: var(--text-main);
+        }
+
+        .btn-print:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        @media (max-width: 720px) {
+            .batch-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ================= STYLES DE LA FICHE A5 (COMMUNS MESURE + IMPRESSION) ================= */
+        .print-container {
+            display: none;
+        }
+
+        .print-half {
+            width: 148.5mm;
+            height: 208mm;
+            padding: var(--p-pad-y, 6.5mm) 8mm;
+            overflow: hidden;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #111111;
+            background: #ffffff;
+            font-size: var(--p-fs, 8.5pt);
+            line-height: var(--p-lh, 1.34);
+        }
+
+        .print-half-left {
+            border-right: 0.6pt dashed #b8afa4;
+        }
+
+        .print-half .recipe-header {
+            padding-bottom: var(--p-hdr-pb, 5pt);
+            margin-bottom: var(--p-hdr-mb, 6pt);
+            border-bottom: 1pt solid #8c4a32;
+        }
+
+        .print-half .portions-banner {
+            display: inline-flex;
+            align-items: center;
+            font-size: calc(var(--p-fs, 8.5pt) * 0.88);
+            padding: 1.5pt 7pt;
+            margin-bottom: var(--p-port-mb, 3pt);
+            background-color: #f5ebe6;
+            color: #8c4a32;
+            border: 0.5pt solid rgba(140, 74, 50, 0.25);
+            border-radius: 999px;
+            font-weight: 700;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .print-half .recipe-title {
+            font-family: 'Grand Hotel', cursive;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            font-size: var(--p-title-fs, 20pt);
+            line-height: 1.02;
+            margin-bottom: var(--p-title-mb, 4.5pt);
+            color: #111111;
+        }
+
+        .print-half .macros-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding: var(--p-mac-pad, 4pt 6pt);
+            gap: 2.5pt 5pt;
+            border-radius: 4.5pt;
+            background-color: #faf7f2;
+            border: 0.6pt solid #cfc6b8;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .print-half .macro-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .print-half .macro-label {
+            font-size: calc(var(--p-fs, 8.5pt) * 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #6e655f;
+            font-weight: 600;
+            line-height: 1.15;
+        }
+
+        .print-half .macro-value {
+            font-size: calc(var(--p-fs, 8.5pt) * 0.88);
+            font-weight: 700;
+            color: #111111;
+            margin-top: 1pt;
+            line-height: 1.18;
+        }
+
+        .print-half .macro-value.kcal {
+            color: #8c4a32;
+        }
+
+        .print-half .macro-note {
+            grid-column: 1 / -1;
+            font-size: calc(var(--p-fs, 8.5pt) * 0.72);
+            color: #6e655f;
+            font-style: italic;
+            border-top: 0.5pt dashed #cfc6b8;
+            padding-top: 2pt;
+            margin-top: 1pt;
+            line-height: 1.2;
+        }
+
+        .print-half .section-heading {
+            font-family: 'Grand Hotel', cursive;
+            font-weight: 400;
+            font-size: var(--p-h2-fs, 15pt);
+            line-height: 1.05;
+            color: #8c4a32;
+            margin-top: var(--p-sec-mt, 5.5pt);
+            margin-bottom: var(--p-h2-mb, 3.5pt);
+            padding-bottom: 1.5pt;
+            border-bottom: 0.6pt solid #e4dcd0;
+        }
+
+        .print-half .ingredient-group {
+            margin-bottom: var(--p-grp-mb, 4pt);
+        }
+
+        .print-half .ingredient-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .print-half .ingredient-group-title {
+            font-size: calc(var(--p-fs, 8.5pt) * 0.82);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #4a6354;
+            font-weight: 700;
+            margin-bottom: 1.5pt;
+            line-height: 1.2;
+        }
+
+        .print-half .ingredients-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-flow: column;
+            gap: var(--p-ing-gap, 1.8pt) 8pt;
+        }
+
+        .print-half .ingredients-list li {
+            position: relative;
+            padding-left: 7.5pt;
+            font-size: calc(var(--p-fs, 8.5pt) * 0.93);
+            line-height: var(--p-lh, 1.32);
+        }
+
+        .print-half .ingredients-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #8c4a32;
+            font-weight: 700;
+        }
+
+        .print-half .steps-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--p-step-gap, 4.5pt);
+        }
+
+        .print-half .steps-list li {
+            position: relative;
+            padding-left: var(--p-step-pl, 17pt);
+            font-size: var(--p-fs, 8.5pt);
+            line-height: var(--p-lh, 1.34);
+        }
+
+        .print-half .steps-list li::before {
+            content: attr(data-step);
+            position: absolute;
+            left: 0;
+            top: 0.5pt;
+            width: var(--p-badge-sz, 11.5pt);
+            height: var(--p-badge-sz, 11.5pt);
+            border-radius: 50%;
+            background-color: #f5ebe6;
+            color: #8c4a32;
+            font-size: calc(var(--p-fs, 8.5pt) * 0.78);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .print-half .recipe-notes {
+            margin-top: var(--p-notes-mt, 6pt);
+            padding: var(--p-notes-pad, 4pt 6.5pt);
+            font-size: calc(var(--p-fs, 8.5pt) * 0.88);
+            line-height: calc(var(--p-lh, 1.34) * 0.96);
+            background-color: #ebf1ed;
+            border-left: 2.5pt solid #4a6354;
+            border-radius: 0 4pt 4pt 0;
+            color: #2c3b32;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* ================= IMPRESSION : A4 PAYSAGE -> DÉCOUPE 2x A5 ================= */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+
+            html, body {
+                background: #ffffff !important;
+                color: #111111 !important;
+                display: block !important;
+                width: 297mm !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .sidebar,
+            .main-area {
+                display: none !important;
+            }
+
+            .print-container {
+                display: block !important;
+                width: 297mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .print-sheet {
+                display: flex !important;
+                width: 297mm !important;
+                height: 208mm !important;
+                max-height: 208mm !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                break-after: page !important;
+                page-break-after: always !important;
+                background: #ffffff !important;
+            }
+
+            .print-sheet:last-child {
+                break-after: auto !important;
+                page-break-after: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-container" id="printContainer" aria-hidden="true"></div>
+
+    <!-- MENU LATÉRAL -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1 class="brand-title font-script">Carnet de Cuisine</h1>
+            <p class="brand-subtitle" id="recipeTotalLabel"></p>
+            <div class="search-box">
+                <input type="text" id="recipeSearch" placeholder="Filtrer une recette ou un ingrédient..." aria-label="Rechercher une recette">
+            </div>
+            <button type="button" class="btn-batch-nav" id="btnOpenBatch" onclick="toggleBatchView(true)">
+                <span>Impression groupée</span>
+                <span class="batch-nav-count" id="sidebarBatchCount">0</span>
+            </button>
+        </div>
+
+        <nav class="nav-scroll" id="navMenu">
+            <!-- Macro-section : Recettes de Johan -->
+            <section class="macro-section" data-macro="johan">
+                <button type="button" class="macro-header" onclick="toggleMacroCollapse(this)">
+                    <span class="macro-title font-script">Recettes de Johan</span>
+                    <span class="macro-meta">
+                        <span class="category-count" id="countJohan">0</span>
+                        <span class="macro-chevron">▾</span>
+                    </span>
+                </button>
+                <div class="macro-body">
+                    <div class="category-block" data-category="plats">
+                        <h2 class="category-title font-script">
+                            <span>Plats</span>
+                            <span class="category-count" id="countPlats">0</span>
+                        </h2>
+                        <ul class="recipe-nav-list" id="listPlats"></ul>
+                    </div>
+
+                    <div class="category-block" data-category="recettes">
+                        <h2 class="category-title font-script">
+                            <span>Desserts</span>
+                            <span class="category-count" id="countRecettes">0</span>
+                        </h2>
+                        <ul class="recipe-nav-list" id="listRecettes"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Macro-section : Autres Recettes (vide pour le moment) -->
+            <section class="macro-section" data-macro="autres">
+                <button type="button" class="macro-header" onclick="toggleMacroCollapse(this)">
+                    <span class="macro-title font-script">Autres Recettes</span>
+                    <span class="macro-meta">
+                        <span class="category-count" id="countAutres">0</span>
+                        <span class="macro-chevron">▾</span>
+                    </span>
+                </button>
+                <div class="macro-body">
+                    <div class="macro-empty" id="sidebarAutresEmpty">Aucune recette pour le moment.</div>
+                    <div class="category-block" data-category="plats" id="autresPlatsBlock" style="display:none;">
+                        <h2 class="category-title font-script">
+                            <span>Plats</span>
+                            <span class="category-count" id="countAutresPlats">0</span>
+                        </h2>
+                        <ul class="recipe-nav-list" id="listAutresPlats"></ul>
+                    </div>
+                    <div class="category-block" data-category="recettes" id="autresDessertsBlock" style="display:none;">
+                        <h2 class="category-title font-script">
+                            <span>Desserts</span>
+                            <span class="category-count" id="countAutresDesserts">0</span>
+                        </h2>
+                        <ul class="recipe-nav-list" id="listAutresDesserts"></ul>
+                    </div>
+                    <div class="category-block" data-category="biscuits" id="autresBiscuitsBlock" style="display:none;">
+                        <h2 class="category-title font-script">
+                            <span>Biscuits</span>
+                            <span class="category-count" id="countAutresBiscuits">0</span>
+                        </h2>
+                        <ul class="recipe-nav-list" id="listAutresBiscuits"></ul>
+                    </div>
+                </div>
+            </section>
+        </nav>
+    </aside>
+
+    <!-- ZONE PRINCIPALE D'AFFICHAGE -->
+    <main class="main-area">
+        <!-- Vue Recette Individuelle -->
+        <div class="single-view" id="singleView" style="width:100%;max-width:760px;">
+            <div class="toolbar">
+                <span class="breadcrumb-badge" id="breadcrumbCategory">Catégorie : Plats</span>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <span id="printFitBadge" style="font-size:0.75rem;color:var(--text-muted);font-weight:500;"></span>
+                    <button type="button" class="btn-print" onclick="prepareAndPrint()">
+                        Imprimer sur A4 paysage (découpe A5)
+                    </button>
+                </div>
+            </div>
+
+            <article class="recipe-card" id="recipeCard"></article>
+        </div>
+
+        <!-- Vue Impression Groupée -->
+        <section class="batch-view" id="batchView" style="display:none;width:100%;max-width:760px;">
+            <div class="toolbar">
+                <button type="button" class="btn-secondary" onclick="toggleBatchView(false)">
+                    &larr; Retour à la recette
+                </button>
+                <span class="breadcrumb-badge">Impression multiple (A4 paysage &rarr; A5)</span>
+            </div>
+
+            <div class="recipe-card batch-card">
+                <header class="batch-header">
+                    <h1 class="recipe-title font-script" style="margin-bottom:4px;">Impression groupée</h1>
+                    <p style="font-size:0.86rem;color:var(--text-muted);">
+                        Coche les recettes à imprimer puis choisis la mise en page sur feuilles A4 paysage.
+                    </p>
+                </header>
+
+                <!-- Options de mise en page -->
+                <div class="batch-options">
+                    <label class="option-card" id="optCardOnePerPage">
+                        <input type="radio" name="batchMode" value="one-per-page" checked onchange="updateBatchSummary()">
+                        <div class="option-body">
+                            <span class="option-title">Une recette par page A4</span>
+                            <span class="option-desc">Chaque recette a sa propre feuille A4 paysage (moitié droite vide si 1 A5, complète si 2 A5).</span>
+                        </div>
+                    </label>
+                    <label class="option-card" id="optCardSavePaper">
+                        <input type="radio" name="batchMode" value="save-paper" onchange="updateBatchSummary()">
+                        <div class="option-body">
+                            <span class="option-title">Économiser le papier</span>
+                            <span class="option-desc">Regroupe les recettes 1 A5 par deux sur un A4 (gauche + droite). Une recette 2 A5 reste toujours sur une seule feuille A4 complète.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Actions rapides de sélection -->
+                <div class="batch-actions">
+                    <button type="button" class="btn-chip" onclick="setBatchSelection('all')">Tout cocher</button>
+                    <button type="button" class="btn-chip" onclick="setBatchSelection('none')">Tout décocher</button>
+                    <button type="button" class="btn-chip" onclick="setBatchSelection('plats')">Tous les Plats</button>
+                    <button type="button" class="btn-chip" onclick="setBatchSelection('desserts')">Tous les Desserts</button>
+                </div>
+
+                <!-- Liste des recettes à cocher par macro-section -->
+                <div class="batch-groups">
+                    <section class="batch-macro-section">
+                        <div class="batch-macro-header">
+                            <h2 class="batch-macro-title font-script">Recettes de Johan</h2>
+                            <div class="batch-macro-actions">
+                                <button type="button" class="btn-chip" onclick="setMacroBatchSelection('johan', true)">Tout cocher</button>
+                                <button type="button" class="btn-chip" onclick="setMacroBatchSelection('johan', false)">Décocher</button>
+                            </div>
+                        </div>
+                        <div class="batch-group">
+                            <h3 class="section-heading font-script">Plats</h3>
+                            <div class="batch-checklist" id="batchListPlats"></div>
+                        </div>
+                        <div class="batch-group" style="margin-top:14px;">
+                            <h3 class="section-heading font-script">Desserts</h3>
+                            <div class="batch-checklist" id="batchListRecettes"></div>
+                        </div>
+                    </section>
+
+                    <section class="batch-macro-section">
+                        <div class="batch-macro-header">
+                            <h2 class="batch-macro-title font-script">Autres Recettes</h2>
+                            <span class="category-count" id="batchCountAutres">0</span>
+                        </div>
+                        <div class="batch-macro-empty" id="batchAutresEmpty">Aucune recette pour le moment.</div>
+                        <div id="batchAutresContent" style="display:none;">
+                            <div class="batch-group" id="batchAutresPlatsGroup" style="display:none;">
+                                <h3 class="section-heading font-script">Plats</h3>
+                                <div class="batch-checklist" id="batchListAutresPlats"></div>
+                            </div>
+                            <div class="batch-group" id="batchAutresDessertsGroup" style="display:none;margin-top:14px;">
+                                <h3 class="section-heading font-script">Desserts</h3>
+                                <div class="batch-checklist" id="batchListAutresDesserts"></div>
+                            </div>
+                            <div class="batch-group" id="batchAutresBiscuitsGroup" style="display:none;margin-top:14px;">
+                                <h3 class="section-heading font-script">Biscuits</h3>
+                                <div class="batch-checklist" id="batchListAutresBiscuits"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Résumé & bouton d'impression -->
+                <footer class="batch-footer">
+                    <div class="batch-summary" id="batchSummary">
+                        <strong>0 recette sélectionnée</strong> &bull; 0 feuille A4
+                    </div>
+                    <button type="button" class="btn-print" id="btnPrintBatch" onclick="prepareBatchPrint()" disabled>
+                        Imprimer la sélection
+                    </button>
+                </footer>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const RECIPES = [
+  {
+    "id": "butter-chicken-vegan",
+    "category": "plats",
+    "title": "Butter Chicken Vegan (ou Poulet)",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "340 kcal (350 kcal avec poulet)",
+      "p": "29 g (36 g poulet)",
+      "g": "18 g (14 g poulet)",
+      "l": "17 g (16 g poulet)",
+      "estimated": true
+    },
+    "ingredients": {
+      "Pour le tofu (ou poulet)": [
+        "2 blocs de tofu extra-ferme (800 g au total) — ou 600 g de blanc de poulet",
+        "2 c. à soupe d’huile d’olive",
+        "2 c. à soupe de fécule de maïs (maïzena)",
+        "½ c. à café de sel"
+      ],
+      "Pour la sauce": [
+        "2 c. à soupe de beurre végétal (ou huile d’olive)",
+        "1 gros oignon finement émincé",
+        "1 c. à soupe de gingembre frais râpé (ou 1 c. à café séché)",
+        "1 c. à soupe de garam masala",
+        "1 c. à café de curry en poudre",
+        "1 c. à café de coriandre moulue",
+        "¼ c. à café de piment de Cayenne",
+        "1 c. à café de sel",
+        "85 ml de concentré de tomates",
+        "100 ml de lait de coco entier",
+        "400 g de tofu soyeux"
+      ]
+    },
+    "steps": [
+      "<strong>Presser le tofu ferme :</strong> Enveloppez le tofu dans du papier absorbant, posez une assiette et du poids dessus pendant 20 minutes (inutile si tofu super-ferme).",
+      "Préchauffez le four à 200 °C et chemisez une plaque de papier cuisson.",
+      "Coupez le tofu en cubes. Placez-les dans un grand sac congélation avec l’huile d’olive, la fécule de maïs et le sel. Secouez doucement pour enrober, étalez sur la plaque et enfournez 25 à 30 minutes jusqu’à ce qu’il soit doré et croustillant.",
+      "<strong>Préparer la sauce :</strong> Mixez le tofu soyeux jusqu’à obtenir une crème lisse. Faites revenir l’oignon 3 à 4 minutes dans 2 c. à soupe d’huile d’olive, ajoutez le gingembre et cuisez 1 minute.",
+      "Incorporez les épices, le sel, le concentré de tomates, le lait de coco et le tofu soyeux mixé. Mélangez et laissez mijoter 5 à 10 minutes à feu doux en remuant fréquemment.",
+      "Ajoutez le tofu rôti (ou le poulet cuit) dans la sauce et mélangez pour bien enrober."
+    ],
+    "notes": "Possibilité de faire la sauce complète, mais de cuire 400 g de tofu et 300 g de poulet séparément (moitié de sauce chacun : 2 portions végé, 2 portions poulet). À accompagner de 80 g de riz cru (~440–450 kcal au total) et d’un fromage blanc et/ou fruit."
+  },
+  {
+    "id": "pesto-courgettes-tofu",
+    "category": "plats",
+    "title": "Pesto de Courgettes & Tofu Soyeux",
+    "portions": "6 portions",
+    "macros": {
+      "kcal": "98 kcal",
+      "p": "4,5 g",
+      "g": "4,5 g",
+      "l": "6,8 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "500 g de courgettes (2 courgettes moyennes)",
+        "400 g de tofu soyeux",
+        "50 g de noix de cajou",
+        "Sel"
+      ]
+    },
+    "steps": [
+      "Faites cuire les courgettes coupées en morceaux à la vapeur, puis <strong>égouttez-les très soigneusement</strong> pour éviter un pesto trop liquide.",
+      "Placez les courgettes égouttées, les noix de cajou et le tofu soyeux dans un mixeur ou blender.",
+      "Mixez jusqu’à obtenir une texture crémeuse et homogène en salant pendant le mixage."
+    ],
+    "notes": "À servir avec 60 g de pâtes crues et 125 g de poisson maigre ou de blanc de poulet (~413 kcal au total). Ajout de 30 g d’emmental râpé autorisé (+110 kcal)."
+  },
+  {
+    "id": "salade-riz",
+    "category": "plats",
+    "title": "Salade de Riz Complète",
+    "portions": "4 portions (2+2)",
+    "macros": {
+      "kcal": "~475 kcal",
+      "p": "23 g",
+      "g": "63 g",
+      "l": "14 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Base de la salade": [
+        "280 g de riz (poids cru)",
+        "200 g de maïs en boîte égoutté",
+        "200 g d’edamame décortiqués",
+        "4 œufs durs",
+        "40 ml d’huile d’olive",
+        "20 ml de vinaigre de cidre de pomme"
+      ],
+      "Protéines au choix (pour 2 portions chacun)": [
+        "Option 1 : 100 g de tempeh (pour 2 portions)",
+        "Option 2 : 125 g de thon au naturel égoutté (pour 2 portions)"
+      ]
+    },
+    "steps": [
+      "Faites cuire le riz dans un grand volume d’eau bouillante salée, puis égouttez et laissez refroidir.",
+      "Faites cuire les œufs durs (9 à 10 minutes dans l’eau bouillante), refroidissez-les et coupez-les en quartiers ou en dés. Faites cuire les edamame quelques minutes si surgelés.",
+      "Si vous utilisez du tempeh, coupez-le en dés et faites-le griller à la poêle avant de l’incorporer.",
+      "Mélangez le riz refroidi, le maïs, les edamame, l’huile d’olive et le vinaigre de cidre. Répartissez les œufs et le tempeh ou le thon par-dessus."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "salade-grecque",
+    "category": "plats",
+    "title": "Salade Grecque & Courgette Crue",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "275 kcal",
+      "p": "13,5 g",
+      "g": "11 g",
+      "l": "19,5 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "4 œufs durs",
+        "150 g de feta (ou mozzarella / emmental)",
+        "100 g d’olives",
+        "4 tomates moyennes (~5 cm de diamètre, éviter les grosses)",
+        "1 poivron vert",
+        "1 concombre moyen",
+        "1 courgette moyenne",
+        "3 c. à café d’huile d’olive (15 ml)",
+        "Sel, poivre, origan séché"
+      ]
+    },
+    "steps": [
+      "Coupez le poivron, les tomates et le concombre en dés réguliers.",
+      "Taillez la courgette crue en spaghettis ou fines tagliatelles (à l’économe ou au spiralizer) et coupez les olives en rondelles.",
+      "Mélangez les légumes et les olives avec l’huile d’olive, le sel, le poivre et l’origan séché.",
+      "Conservez la feta émiettée et les œufs durs à part pour ne les ajouter qu’au moment de servir."
+    ],
+    "notes": "À accompagner de 125 g de poulet ou poisson maigre (+100 kcal), et éventuellement 30 g de croûtons (+130 kcal) ou 50 g de pain (+130 kcal)."
+  },
+  {
+    "id": "casserole-haricots-blancs",
+    "category": "plats",
+    "title": "Casserole Crémeuse aux Haricots Blancs",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "460 kcal",
+      "p": "26 g",
+      "g": "45 g",
+      "l": "17 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "800 g de haricots blancs cuits (égouttés)",
+        "400 g de cœurs d’artichauts",
+        "4 œufs",
+        "20 cl de crème liquide 3 %",
+        "50 g (ou plus) d’épinards frais",
+        "30 g de parmesan râpé",
+        "30 ml d’huile d’olive",
+        "1 échalote émincée",
+        "20 ml de jus de citron (½ citron) + le zeste",
+        "Sel, poivre"
+      ]
+    },
+    "steps": [
+      "Faites chauffer l’huile d’olive dans une grande poêle ou sauteuse. Ajoutez l’échalote émincée et faites revenir 2 minutes.",
+      "Ajoutez les cœurs d’artichauts coupés, mélangez, salez et poivrez. Incorporez les épinards et laissez cuire jusqu’à ce qu’ils commencent à flétrir.",
+      "Ajoutez les haricots blancs et la crème liquide 3 %. Portez à léger frémissement et laissez mijoter 10 minutes.",
+      "Retirez du feu, incorporez le parmesan, le zeste et le jus de citron. Servez immédiatement accompagné d’œufs mollets ou pochés."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "salade-oeufs-americaine",
+    "category": "plats",
+    "title": "Salade d’Œufs à l’Américaine (Version Diet)",
+    "portions": "2 portions",
+    "macros": {
+      "kcal": "285 kcal",
+      "p": "24 g",
+      "g": "8 g",
+      "l": "16 g",
+      "estimated": false
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "6 œufs durs",
+        "230 ml de yaourt grec épais",
+        "2 branches de céleri (ou concombre bien essoré / poivron)",
+        "20 tranches de gros cornichons bien essuyées (ou cornichons entiers)",
+        "2 c. à soupe de moutarde",
+        "Paprika, sel, poivre",
+        "Garniture : cébette (partie vert clair de la tige)"
+      ]
+    },
+    "steps": [
+      "Hachez en très petits dés les œufs durs, le céleri et les cornichons bien essuyés.",
+      "Ajoutez le yaourt grec épais, la moutarde, le paprika, le sel et le poivre.",
+      "Mélangez délicatement à l’aide d’une maryse pour conserver de la texture.",
+      "Parsemez de cébette ciselée juste avant de déguster (à éviter si préparé en batch cooking)."
+    ],
+    "notes": "À déguster dans une tortilla de blé (40 g = 130 kcal) ou sur des tranches de pain toasté (60 g = 130 kcal) pour un repas complet à ~420 kcal."
+  },
+  {
+    "id": "kugel-pommes-de-terre",
+    "category": "plats",
+    "title": "Kugel de Pommes de Terre",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "190 kcal",
+      "p": "4,5 g",
+      "g": "28 g",
+      "l": "6,5 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "430 g de pommes de terre",
+        "20 g de fécule de pommes de terre (ou farine de pain azyme)",
+        "1 petit oignon jaune",
+        "1 gros œuf",
+        "20 ml d’huile d’olive",
+        "1 petite cuillère de sel, poivre"
+      ]
+    },
+    "steps": [
+      "Préchauffez le four à 180 °C. Hachez finement l’oignon au robot et râpez les pommes de terre.",
+      "Mélangez les pommes de terre râpées et l’oignon avec la fécule, le sel et le poivre (à la main ou avec deux fourchettes), puis incorporez l’œuf battu.",
+      "Faites chauffer 10 ml d’huile d’olive dans une petite poêle allant au four (environ 15 cm, idéalement en fonte).",
+      "Versez délicatement la préparation dans la poêle chaude, arrosez avec les 10 ml d’huile d’olive restants et enfournez pendant 1 h 15 à 180 °C."
+    ],
+    "notes": "À compléter avec 150 g de poulet ou poisson (+170 kcal) et 150 g de légumes vapeur/crus (~50 kcal) ou de la salade verte."
+  },
+  {
+    "id": "lasagnes-classiques",
+    "category": "plats",
+    "title": "Lasagnes Classiques à l’Égréné Végétal",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "455 kcal",
+      "p": "24 g",
+      "g": "37 g",
+      "l": "22 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Base & Sauce tomate": [
+        "5 feuilles de lasagnes",
+        "250 g d’égréné végétal",
+        "400 g de purée de tomates",
+        "20 ml d’huile d’olive",
+        "1 oignon, un peu de carotte en petits dés, aromates (sans vin rouge)"
+      ],
+      "Béchamel & Fromage": [
+        "40 cl de lait (tiède ou à température ambiante)",
+        "30 g de farine",
+        "30 g (~30 ml) d’huile d’olive",
+        "100 g d’emmental ou de parmesan râpé",
+        "Sel, poivre, noix de muscade"
+      ]
+    },
+    "steps": [
+      "<strong>Sauce tomate :</strong> Faites revenir l’oignon et la carotte dans les 20 ml d’huile d’olive, ajoutez l’égréné végétal, la purée de tomates et les aromates. Laissez mijoter.",
+      "<strong>Béchamel :</strong> Mélangez 30 ml d’huile d’olive et 30 g de farine à feu doux, versez progressivement les 40 cl de lait non froid en fouettant jusqu’à épaississement. Assaisonnez de sel, poivre et muscade.",
+      "<strong>Montage & Cuisson :</strong> Alternez couches de sauce tomate, feuilles de lasagnes et béchamel dans un plat à gratin. Terminez par le fromage râpé et enfournez environ 30 à 35 min à 180–190 °C."
+    ],
+    "notes": "Repas complet tel quel (un fruit en dessert suffit). Si besoin, chaque feuille de lasagne supplémentaire ajoute ~70 kcal au plat (soit moins de 20 kcal/portion)."
+  },
+  {
+    "id": "coleslaw-ete",
+    "category": "plats",
+    "title": "Coleslaw d’Été aux Edamame",
+    "portions": "2 portions",
+    "macros": {
+      "kcal": "250 kcal",
+      "p": "14 g",
+      "g": "31 g",
+      "l": "7 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Légumes": [
+        "1 betterave crue moyenne (~120 g) — ou chou chinois hors saison",
+        "1 carotte crue (~120 g)",
+        "1 courgette crue (~120 g)",
+        "100 g d’edamame décortiqués cuits"
+      ],
+      "Sauce crémeuse": [
+        "150 g de yaourt grec",
+        "20 ml de vinaigre de cidre",
+        "10 ml de jus de citron",
+        "1 c. à soupe de moutarde",
+        "2 c. à café de miel (tiédi ou non)",
+        "¼ c. à café de sel de céleri (facultatif), sel et poivre"
+      ]
+    },
+    "steps": [
+      "Râpez la betterave (ou le chou chinois), la carotte et la courgette. <strong>Égouttez très soigneusement</strong> les légumes râpés, en particulier les courgettes.",
+      "Dans un bol, mélangez tous les ingrédients de la sauce : yaourt grec, jus de citron, vinaigre de cidre, miel, moutarde, sel de céleri, sel et poivre.",
+      "Incorporez les légumes râpés bien essorés à la sauce, mélangez, puis ajoutez les edamame en dernier."
+    ],
+    "notes": "À accompagner de 150 g de poulet ou de poisson pour atteindre environ 400 kcal par repas."
+  },
+  {
+    "id": "quiche-sans-pate-feta-courgettes",
+    "category": "plats",
+    "title": "Quiche Sans Pâte Feta & Courgettes",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "330 kcal",
+      "p": "16,5 g",
+      "g": "25 g",
+      "l": "18 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "3 belles courgettes",
+        "3 œufs entiers",
+        "100 g de farine de blé",
+        "25 cl de lait",
+        "150 g de feta émiettée",
+        "1 oignon",
+        "1 c. à soupe d’huile d’olive",
+        "Quelques feuilles de basilic frais",
+        "Sel et poivre du moulin"
+      ]
+    },
+    "steps": [
+      "<strong>Légumes :</strong> Lavez et coupez les courgettes en petits dés. Émincez l’oignon et faites-les revenir ensemble dans l’huile d’olive jusqu’à tendreté.",
+      "<strong>Appareil :</strong> Fouettez les œufs et la farine dans un saladier, puis versez le lait progressivement pour obtenir une pâte lisse sans grumeaux.",
+      "<strong>Assemblage :</strong> Incorporez les légumes cuits, la feta émiettée et le basilic ciselé. Salez légèrement (la feta l’est déjà) et poivrez.",
+      "<strong>Cuisson :</strong> Versez dans un moule graissé et enfournez à 180 °C pendant 35 à 40 minutes jusqu’à belle coloration dorée. Laissez tiédir avant de démouler."
+    ],
+    "notes": "Ajouter 100 g de poulet ou de poisson maigre (+100 kcal) pour un repas complet."
+  },
+  {
+    "id": "fausse-tarte-ricotta-feta-epinard",
+    "category": "plats",
+    "title": "Fausse Tarte Ricotta, Feta & Épinards",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "350 kcal",
+      "p": "18 g",
+      "g": "27 g",
+      "l": "18 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "6 pommes de terre (540 g)",
+        "350 g d’épinards frais",
+        "250 g de ricotta",
+        "100 g de feta",
+        "2 œufs (140 g)",
+        "40 g de persil frais",
+        "2 c. à café d’huile de colza (14 ml)"
+      ]
+    },
+    "steps": [
+      "Préchauffez le four à 160 °C. Coupez les pommes de terre en fines tranches et faites-les dorer à la poêle avec un peu d’huile pendant 4 minutes.",
+      "Mélangez dans un saladier les épinards frais hachés, les œufs, la ricotta, la feta émiettée et le persil ciselé.",
+      "Graissez un moule à tarte et tapissez le fond et les bords avec les tranches de pommes de terre dorées.",
+      "Versez l’appareil aux épinards et fromages par-dessus, puis enfournez à 160 °C pendant 15 minutes (prolonger légèrement si nécessaire jusqu’à prise)."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "tacos-celeri-rave-roti",
+    "category": "plats",
+    "title": "Tacos de Céleri-Rave Rôti",
+    "portions": "2 portions",
+    "macros": {
+      "kcal": "175 kcal",
+      "p": "8 g",
+      "g": "14 g",
+      "l": "9,5 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Céleri-rave rôti (base)": [
+        "1 céleri-rave entier de 900 g",
+        "Jusqu’à 60 ml d’huile d’olive (selon besoin)",
+        "Fleur de sel"
+      ],
+      "Assemblage des tacos (pour 2 portions)": [
+        "16 quartiers de céleri-rave rôti",
+        "16 feuilles de chou ou de salade croquante",
+        "120 g de fromage frais (chèvre frais, Saint-Môret…)",
+        "Quelques gouttes d’huile d’olive et ciboulette ciselée"
+      ]
+    },
+    "steps": [
+      "<strong>Céleri-rave rôti :</strong> Préchauffez le four à 180 °C. Piquez le céleri-rave entier 10 fois à la fourchette, frottez-le avec 10 ml d’huile d’olive et de la fleur de sel.",
+      "Enfournez pendant 2 h 15 à 2 h 45 selon la taille en l’arrosant d’un filet d’huile toutes les 20 minutes. Laissez reposer 15 minutes hors du four, coupez en quartiers et rebadigeonnez l’intérieur avec l’huile du plat.",
+      "<strong>Feuilles & Dressage :</strong> Blanchissez les feuilles de chou/salade 30 secondes dans l’eau bouillante salée puis séchez-les (elles doivent rester croquantes).",
+      "Garnissez chaque feuille de morceaux de fromage frais (non étalé) et d’un quartier de céleri-rave chaud. Ajoutez quelques gouttes d’huile d’olive et de la ciboulette."
+    ],
+    "notes": "À accompagner de 150 à 200 g de poisson ou de poulet (+150–200 kcal). Blanchir et dresser au dernier moment pour garder le croquant."
+  },
+  {
+    "id": "clafoutis-asperges-v2",
+    "category": "plats",
+    "title": "Clafoutis aux Asperges & Tofu Soyeux (v2)",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "200 kcal",
+      "p": "11,5 g",
+      "g": "12 g",
+      "l": "11 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "500 g d’asperges",
+        "250 ml de lait",
+        "200 g de tofu soyeux",
+        "3 œufs",
+        "2 c. à soupe de purée de noix de cajou (ou cacahuète, soit ~25 ml)",
+        "3 c. à café de fécule de maïs (maïzena)",
+        "Sel et poivre généreux"
+      ]
+    },
+    "steps": [
+      "Préchauffez le four à 180 °C. Coupez et réservez les pointes des asperges.",
+      "Faites bouillir les tiges d’asperges quelques minutes pour les attendrir, puis égouttez-les.",
+      "Mixez ensemble les tiges d’asperges cuites, le lait, le tofu soyeux, les œufs, la purée de cajou, la fécule de maïs, le sel et beaucoup de poivre.",
+      "Versez cet appareil dans un plat légèrement huilé, disposez les pointes d’asperges crues sur le dessus et enfournez 30 minutes à 180 °C."
+    ],
+    "notes": "À compléter avec 150 à 200 g de poulet ou poisson (total 350–400 kcal), ou manger 2 portions seules."
+  },
+  {
+    "id": "quiche-sans-pate-courgettes-v2",
+    "category": "plats",
+    "title": "Quiche Sans Pâte Courgettes & Emmental (v2)",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "330 kcal",
+      "p": "18,5 g",
+      "g": "24,5 g",
+      "l": "17 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "3 belles courgettes",
+        "3 œufs entiers",
+        "100 g de farine de blé",
+        "25 cl de lait",
+        "100 g d’emmental râpé",
+        "1 oignon",
+        "1 c. à soupe d’huile d’olive",
+        "Quelques feuilles de basilic frais",
+        "Sel et poivre du moulin"
+      ]
+    },
+    "steps": [
+      "<strong>Légumes :</strong> Lavez et coupez les courgettes en petits dés. Émincez l’oignon et faites-les revenir ensemble dans l’huile d’olive jusqu’à tendreté.",
+      "<strong>Appareil :</strong> Fouettez les œufs et la farine dans un saladier, puis versez le lait progressivement pour obtenir une consistance lisse.",
+      "<strong>Assemblage :</strong> Incorporez les légumes cuits, l’emmental râpé et le basilic ciselé. Salez et poivrez légèrement.",
+      "<strong>Cuisson :</strong> Versez dans un moule graissé et enfournez à 180 °C pendant 35 à 40 minutes jusqu’à coloration dorée. Laissez tiédir avant de démouler."
+    ],
+    "notes": "Ajouter 100 g de poulet ou de poisson (~100 kcal) pour un repas complet."
+  },
+  {
+    "id": "quiche-courgettes-oignons-confits",
+    "category": "plats",
+    "title": "Quiche Sans Pâte Courgettes & Oignons Confits",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "360 kcal",
+      "p": "19,5 g",
+      "g": "32 g",
+      "l": "17 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "3 belles courgettes",
+        "3 oignons (~400 g)",
+        "3 œufs entiers",
+        "100 g de farine de blé",
+        "25 cl de lait",
+        "100 g d’emmental râpé",
+        "2 c. à café d’huile d’olive (1 + 1)",
+        "1 c. à café de sucre",
+        "1 c. à café de vinaigre balsamique",
+        "Quelques feuilles de basilic frais",
+        "Sel et poivre du moulin"
+      ]
+    },
+    "steps": [
+      "Lavez et coupez les courgettes en petits dés, puis faites-les revenir dans 1 c. à café d’huile d’olive.",
+      "Émincez les 3 oignons et faites-les revenir dans la 2e c. à café d’huile d’olive pendant ~15 minutes jusqu’à tendreté. Ajoutez le sucre et le vinaigre balsamique et remuez 10 à 15 minutes pour les faire confire.",
+      "Fouettez les œufs et la farine dans un saladier, puis versez le lait progressivement pour obtenir un appareil lisse.",
+      "Incorporez les courgettes, les oignons confits, l’emmental râpé et le basilic ciselé. Salez et poivrez légèrement.",
+      "Versez dans un moule graissé et enfournez à 180 °C pendant 35 à 40 minutes jusqu’à ce que le dessus soit bien doré."
+    ],
+    "notes": "Ajouter 100 g de poulet ou de poisson (~100 kcal) par portion."
+  },
+  {
+    "id": "tarte-aux-legumes",
+    "category": "plats",
+    "title": "Tarte aux Légumes Grillés, Petits Pois & Brousse",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "450–500 kcal",
+      "p": "16 g",
+      "g": "52 g",
+      "l": "19 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Pâte brisée sans beurre/huile (214 kcal/part)": [
+        "210 g de farine de blé",
+        "125 g de yaourt nature",
+        "1 œuf",
+        "Sel et poivre du moulin"
+      ],
+      "Tartinade petits pois & brousse (100 kcal/part)": [
+        "100 g de petits pois (surgelés ou crus)",
+        "100 g de brousse bien égouttée",
+        "2 c. à soupe d’huile d’olive",
+        "Herbes fraîches (coriandre, menthe ou estragon), jus d’1 citron, sel, poivre"
+      ],
+      "Garniture légumes": [
+        "800 g de légumes variés (poids cru)",
+        "40 ml maximum d’huile d’olive pour les griller"
+      ]
+    },
+    "steps": [
+      "<strong>Pâte brisée :</strong> Pétrissez la farine, le yaourt, l’œuf, le sel et le poivre au robot jusqu’à ce que la pâte se décolle des parois (ajoutez un peu de farine si trop humide). Étalez dans un moule, piquez et faites cuire à blanc.",
+      "<strong>Tartinade :</strong> Décongelez les petits pois 5 min dans l’eau bouillante hors du feu puis égouttez. Mixez-les avec l’huile d’olive, le jus de citron, les herbes, le sel et le poivre jusqu’à texture lisse. Ajoutez la brousse égouttée et mixez grossièrement.",
+      "<strong>Légumes & Montage :</strong> Faites griller les 800 g de légumes avec max 40 ml d’huile d’olive. Étalez la tartinade sur le fond de tarte cuit et disposez les légumes grillés par-dessus."
+    ],
+    "notes": "À déguster froid/tiède ou réchauffé quelques minutes au four."
+  },
+  {
+    "id": "baos",
+    "category": "plats",
+    "title": "Baos Vapeur & Grillés (Égréné Végétal ou Viande)",
+    "portions": "4 portions (3 baos/pers., 12 au total)",
+    "macros": {
+      "kcal": "450 kcal (pour 3 baos)",
+      "p": "27 g",
+      "g": "53 g",
+      "l": "12 g",
+      "estimated": false
+    },
+    "ingredients": {
+      "Pâte à baos": [
+        "300 g de farine (ou base 200 g selon hydratation du skyr)",
+        "270 g de skyr (ou 180 g pour 200 g de farine)",
+        "1 sachet de levure chimique"
+      ],
+      "Farce savoureuse": [
+        "300 g d’égréné végétal ou de viande hachée",
+        "1 oignon (ou ½ oignon + ½ blanc de poireau)",
+        "3 c. à soupe de sauce soja",
+        "1 c. à café de gingembre en poudre",
+        "Une pointe de miel, un peu de coriandre, sel, poivre"
+      ]
+    },
+    "steps": [
+      "<strong>Pâte :</strong> Mélangez la farine, le skyr et la levure chimique jusqu’à former une boule souple (ajustez légèrement la farine si besoin) et laissez reposer.",
+      "<strong>Farce :</strong> Faites revenir l’oignon émincé avec la sauce soja, le miel et les épices, puis ajoutez l’égréné végétal (ou la viande) et faites cuire.",
+      "<strong>Façonnage & Cuisson vapeur :</strong> Divisez la pâte en 12 boules, aplatissez chacune, déposez de la farce au centre et repliez en chausson/bao. Faites cuire 15 minutes à la vapeur.",
+      "<strong>Finition avant service :</strong> Réchauffez brièvement au micro-ondes, puis faites dorer à la poêle avec un filet d’huile et 1 c. à café d’eau par bao, à couvert."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "chaussons-curry",
+    "category": "plats",
+    "title": "Chaussons Curry, Skyr & Mozzarella",
+    "portions": "4 portions (4 chaussons)",
+    "macros": {
+      "kcal": "500 kcal (1 chausson)",
+      "p": "43 g",
+      "g": "37 g",
+      "l": "19 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "1 pâte à pizza prête à dérouler (260 g)",
+        "400 g d’émincés végétaux ou de blanc de poulet",
+        "300 g de skyr ou de fromage blanc",
+        "300 g de mozzarella light râpée",
+        "2 oignons émincés",
+        "1 c. à soupe d’huile",
+        "Curry en poudre, sel, poivre"
+      ]
+    },
+    "steps": [
+      "<strong>Farce :</strong> Faites revenir les oignons dans l’huile chaude. Ajoutez les émincés végétaux (ou le poulet coupé) et le curry, salez, poivrez et faites cuire.",
+      "Hors du feu ou à feu très doux, incorporez le skyr comme de la crème épaisse, puis mélangez avec la mozzarella râpée.",
+      "<strong>Façonnage & Cuisson :</strong> Coupez la pâte à pizza en 4 parts égales. Répartissez la farce sur chaque part et soudez bien les bords des chaussons.",
+      "Faites dorer les chaussons directement à la poêle 3 à 4 minutes de chaque côté."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "bol-cancoillotte",
+    "category": "plats",
+    "title": "Bol Fondant à la Cancoillotte",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "425 kcal",
+      "p": "29 g",
+      "g": "44 g",
+      "l": "13,5 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "800 g de pommes de terre",
+        "400 g d’aiguillettes végétales HappyVore décongelées (ou blanc de poulet)",
+        "250 g de cancoillotte",
+        "1 oignon émincé",
+        "10 ml d’huile d’olive"
+      ]
+    },
+    "steps": [
+      "Faites revenir l’oignon émincé dans l’huile d’olive, puis réservez-le.",
+      "Dans la même poêle, faites cuire les pommes de terre coupées en cubes ou tranches avec un petit fond d’eau à couvert pour accélérer la cuisson (surveillez l’évaporation en fin de cuisson pour dorer sans accrocher).",
+      "Si vous utilisez du poulet cru, faites-le cuire à la poêle au préalable.",
+      "Dans un plat à gratin (ou des bols individuels), répartissez l’oignon, les aiguillettes/poulet et les pommes de terre, nappez de cancoillotte et passez au four ou sous le gril juste le temps que la cancoillotte fonde."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "blanquette-proposition",
+    "category": "plats",
+    "title": "Blanquette Express Végétale & Champignons",
+    "portions": "3 portions",
+    "macros": {
+      "kcal": "300 kcal",
+      "p": "28 g",
+      "g": "16 g",
+      "l": "13 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "400 g d’aiguillettes végétales HappyVore",
+        "350 g de champignons surgelés",
+        "100 g de skyr (ou un peu plus selon onctuosité souhaitée)",
+        "1 oignon émincé",
+        "15 ml d’huile d’olive",
+        "1 c. à soupe de maïzena",
+        "Le jus d’½ citron",
+        "Sel, poivre (et bouillon/eau pour lier la maïzena)"
+      ]
+    },
+    "steps": [
+      "Faites revenir l’oignon émincé dans l’huile d’olive, puis ajoutez les champignons surgelés et laissez-les rendre leur eau.",
+      "Ajoutez les aiguillettes végétales HappyVore et faites dorer quelques minutes.",
+      "Délayez la maïzena dans un peu d’eau froide (ou bouillon), versez dans la poêle et laissez épaissir à feu doux.",
+      "Hors du feu, incorporez le skyr et le jus de demi-citron, assaisonnez et mélangez délicatement sans faire bouillir."
+    ],
+    "notes": "À compléter avec du riz, des pâtes ou de la purée pour un repas complet."
+  },
+  {
+    "id": "steak-dinde",
+    "category": "plats",
+    "title": "Steak Haché Maison « Dinde / Poulet / HappyVore »",
+    "portions": "4 portions (4 steaks)",
+    "macros": {
+      "kcal": "182 kcal (242 kcal HappyVore)",
+      "p": "32 g (29 g HV)",
+      "g": "4,6 g (6,3 g HV)",
+      "l": "3,5 g (9,8 g HV)",
+      "estimated": false
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "500 g de dinde, poulet maigre ou aiguillettes HappyVore",
+        "1 œuf",
+        "2 c. à soupe de chapelure complète (ou flocons d’avoine mixés)",
+        "1 c. à café de moutarde de Dijon",
+        "1 c. à café d’ail en poudre",
+        "1 c. à café de paprika fumé",
+        "½ c. à café d’oignon en poudre",
+        "Sel et poivre"
+      ]
+    },
+    "steps": [
+      "Hachez finement la dinde, le poulet ou les aiguillettes végétales au robot.",
+      "Transférez dans un saladier et mélangez avec l’œuf, la chapelure, la moutarde, les épices, le sel et le poivre.",
+      "Façonnez 4 steaks réguliers et faites-les cuire à la poêle antiadhésive 4 à 5 minutes de chaque côté à feu moyen."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "galette-sarrasin-jambon-oeuf",
+    "category": "plats",
+    "title": "Galette de Sarrasin Complète (Jambon & Œuf)",
+    "portions": "2 portions",
+    "macros": {
+      "kcal": "450 kcal",
+      "p": "27 g",
+      "g": "36 g",
+      "l": "21 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Pâte à galettes (base 250 g de farine — donne ~4 à 5 galettes)": [
+        "250 g de farine 100 % sarrasin",
+        "500 ml d’eau froide",
+        "1 œuf entier",
+        "5 g de sel fin (~1 c. à café rase)",
+        "1 c. à café d’huile neutre (tournesol ou pépins de raisin)"
+      ],
+      "Garniture (par galette)": [
+        "1 tranche de jambon blanc de qualité",
+        "1 œuf très frais",
+        "40 g d’emmental, gruyère ou comté râpé",
+        "1 c. à café de beurre demi-sel (cuisson) et poivre noir"
+      ]
+    },
+    "steps": [
+      "<strong>Pâte :</strong> Mélangez la farine de sarrasin, le sel, l’œuf, l’huile et l’eau froide progressivement jusqu’à obtenir une pâte fluide. Laissez reposer au moins 1 h au frais.",
+      "<strong>Cuisson :</strong> Graissez la crêpière chaude avec un peu de beurre demi-sel et versez une louche de pâte.",
+      "<strong>Garniture :</strong> Cassez l’œuf au centre de la galette, étalez légèrement le blanc, répartissez le fromage râpé et la tranche de jambon autour. Poivrez, rabattez les 4 bords dès que le blanc est pris et servez chaud."
+    ],
+    "notes": "Le reste de pâte à galettes se conserve 48 h au réfrigérateur."
+  },
+  {
+    "id": "marry-me-tofu",
+    "category": "plats",
+    "title": "Marry Me Tofu Crémeux au Skyr",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "257 kcal (541 kcal avec 80 g pâtes)",
+      "p": "30,2 g (39,8 g avec pâtes)",
+      "g": "8,9 g (66,5 g avec pâtes)",
+      "l": "10,7 g (11,9 g avec pâtes)",
+      "estimated": false
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "500 g de tofu extra-ferme en tranches carrées de 1 cm ou en cubes (ou poulet)",
+        "200 g de skyr nature (ou fromage blanc 0 %)",
+        "60 g de tomates séchées + 1 c. à café de leur huile",
+        "35 g de levure maltée",
+        "180 ml d’eau chaude",
+        "1 cube de bouillon de légumes",
+        "1 c. à soupe de pâte de miso blanc",
+        "3 gousses d’ail hachées",
+        "4 brins de thym frais, basilic frais",
+        "½ c. à café de flocons de piment rouge, 1 c. à café de sel, ½ c. à café de poivre"
+      ]
+    },
+    "steps": [
+      "<strong>Réhydrater les tomates :</strong> Couvrez les 60 g de tomates séchées hachées avec 180 ml d’eau chaude pendant 5 min, puis égouttez en conservant l’eau parfumée.",
+      "<strong>Dorer le tofu :</strong> Assaisonnez le tofu de sel et poivre. Faites dorer à feu moyen-vif dans une poêle antiadhésive avec 1 c. à café d’huile, 4 à 5 min par face sans trop remuer. Réservez.",
+      "<strong>Base de sauce :</strong> Mixez au blender l’eau de trempage (180 ml), le cube de bouillon, la levure maltée et le miso blanc jusqu’à texture lisse.",
+      "<strong>Aromates & Mijotage :</strong> Faites revenir le thym, l’ail, le piment et les tomates séchées 1 à 2 min à feu moyen-doux. Versez le mélange du blender, portez à frémissement, remettez le tofu et laissez réduire 4 à 5 min à feu doux.",
+      "<strong>Lier hors du feu :</strong> Coupez le feu, retirez le thym et incorporez les 200 g de skyr en remuant délicatement. Servez sur 80 g de pâtes sèches cuites par personne avec du basilic frais."
+    ],
+    "notes": "Plat seul : 257 kcal | Assiette complète avec 80 g de pâtes crues : 541 kcal (39,8 g P / 66,5 g G / 11,9 g L)."
+  },
+  {
+    "id": "ragout-lentilles-vertes",
+    "category": "plats",
+    "title": "Ragoût Crémeux aux Lentilles Vertes & Kale",
+    "portions": "3 portions",
+    "macros": {
+      "kcal": "278 kcal (490 kcal avec 60 g riz)",
+      "p": "22,4 g (26,9 g avec riz)",
+      "g": "30,8 g (77,6 g avec riz)",
+      "l": "6,9 g (7,4 g avec riz)",
+      "estimated": false
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "280 g de lentilles vertes cuites en conserve, rincées et égouttées",
+        "400 g de tofu soyeux",
+        "250 g de coulis de tomates (passata)",
+        "30 g de levure maltée",
+        "50 g de chou kale frisé émincé",
+        "1 oignon ciselé, 3 gousses d’ail hachées",
+        "1 c. à café d’huile d’olive (4,5 g)",
+        "1 cube de bouillon de légumes",
+        "½ c. à café d’origan séché + feuilles de 3 brins de thym frais",
+        "Accompagnement : 180 g de riz basmati cru (60 g/pers.)"
+      ]
+    },
+    "steps": [
+      "<strong>Riz & Crème :</strong> Faites cuire le riz basmati à l’eau bouillante salée. Mixez au blender les 400 g de tofu soyeux, la levure maltée, le cube de bouillon et 3 c. à soupe de passata jusqu’à obtenir une crème lisse.",
+      "<strong>Base aromatique :</strong> Faites suer l’oignon 5 min dans l’huile d’olive à feu moyen, ajoutez l’ail 1 min, puis versez le reste de passata, l’origan et le thym. Laissez frémir 3 min.",
+      "<strong>Mijotage & Finition :</strong> Ajoutez les lentilles égouttées et chauffez 5 min à feu doux. Incorporez le chou kale et laissez fondre 3 min à couvert. Coupez le feu, versez la crème de tofu soyeux et mélangez 1 à 2 min sans bouillir."
+    ],
+    "notes": "Ragoût seul : 278 kcal | Avec 60 g de riz basmati cru : 490 kcal."
+  },
+  {
+    "id": "ragout-pois-chiches",
+    "category": "plats",
+    "title": "Ragoût Crémeux aux Pois Chiches & Kale",
+    "portions": "3 portions",
+    "macros": {
+      "kcal": "292 kcal (504 kcal avec 60 g riz)",
+      "p": "21,8 g (26,3 g avec riz)",
+      "g": "32,6 g (79,4 g avec riz)",
+      "l": "8,3 g (8,8 g avec riz)",
+      "estimated": false
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "280 g de pois chiches cuits en conserve, rincés et égouttés",
+        "400 g de tofu soyeux",
+        "250 g de coulis de tomates (passata)",
+        "30 g de levure maltée",
+        "50 g de chou kale frisé émincé",
+        "1 oignon ciselé, 3 gousses d’ail hachées",
+        "1 c. à café d’huile d’olive (4,5 g)",
+        "1 cube de bouillon de légumes",
+        "½ c. à café d’origan séché + feuilles de 3 brins de thym frais",
+        "Accompagnement : 180 g de riz basmati cru (60 g/pers.)"
+      ]
+    },
+    "steps": [
+      "<strong>Riz & Crème :</strong> Faites cuire le riz basmati à l’eau bouillante salée. Mixez au blender les 400 g de tofu soyeux, la levure maltée, le cube de bouillon et 3 c. à soupe de passata.",
+      "<strong>Base tomate :</strong> Faites dorer l’oignon 5 min dans l’huile d’olive, ajoutez l’ail 1 min, puis le reste de passata, l’origan et le thym. Laissez épaissir 3 min.",
+      "<strong>Mijotage & Finition :</strong> Incorporez les pois chiches égouttés et laissez mijoter 6 à 7 min à feu doux (écrasez-en une poignée à la fourchette pour plus d’onctuosité). Ajoutez le kale 3 min, coupez le feu et liez avec la crème de tofu soyeux."
+    ],
+    "notes": "Ragoût seul : 292 kcal | Avec 60 g de riz basmati cru : 504 kcal."
+  },
+  {
+    "id": "ragout-edamame-haricots",
+    "category": "plats",
+    "title": "Ragoût Crémeux Edamame & Haricots Blancs",
+    "portions": "3 portions",
+    "macros": {
+      "kcal": "285 kcal (497 kcal avec 60 g riz)",
+      "p": "22,6 g (27,1 g avec riz)",
+      "g": "26,5 g (73,3 g avec riz)",
+      "l": "9,1 g (9,6 g avec riz)",
+      "estimated": false
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "140 g d’edamame décortiqués surgelés",
+        "140 g de gros haricots blancs en conserve, rincés et égouttés",
+        "400 g de tofu soyeux",
+        "250 g de coulis de tomates (passata)",
+        "30 g de levure maltée",
+        "50 g de chou kale frisé émincé",
+        "1 oignon ciselé, 3 gousses d’ail hachées",
+        "1 c. à café d’huile d’olive (4,5 g)",
+        "1 cube de bouillon de légumes",
+        "½ c. à café d’origan séché + feuilles de 3 brins de thym frais",
+        "Accompagnement : 180 g de riz basmati cru (60 g/pers.)"
+      ]
+    },
+    "steps": [
+      "<strong>Riz & Crème :</strong> Lancez la cuisson du riz basmati. Mixez les 400 g de tofu soyeux, la levure maltée, le cube de bouillon et 3 c. à soupe de passata jusqu’à texture lisse.",
+      "<strong>Base tomate :</strong> Faites revenir l’oignon 5 min dans l’huile d’olive, ajoutez l’ail 1 min, puis le reste de passata, l’origan et le thym. Laissez frémir 3 min.",
+      "<strong>Mijotage & Finition :</strong> Ajoutez les haricots blancs égouttés et les edamame encore surgelés. Laissez mijoter à couvert 5 min à feu doux. Ajoutez le kale 3 min, coupez le feu et incorporez la crème de tofu soyeux."
+    ],
+    "notes": "Ragoût seul : 285 kcal | Avec 60 g de riz basmati cru : 497 kcal."
+  },
+  {
+    "id": "beignets-proteines-cannelle",
+    "category": "recettes",
+    "title": "Beignets Protéinés à la Cannelle (au Four)",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "165 kcal",
+      "p": "19 g",
+      "g": "17 g",
+      "l": "2 g",
+      "estimated": false
+    },
+    "ingredients": {
+      "Pâte": [
+        "100 g de gluten pur (vital wheat gluten)",
+        "3 c. à café de maïzena",
+        "1 c. à café de levure chimique",
+        "1 c. à café de vinaigre de cidre",
+        "160 ml d’eau"
+      ],
+      "Enrobage": [
+        "4 c. à soupe de sucre",
+        "1 c. à café de cannelle moulue"
+      ]
+    },
+    "steps": [
+      "Préchauffez le four à 180 °C. Mélangez dans un bol le gluten, la maïzena et la levure chimique.",
+      "Ajoutez le vinaigre de cidre et l’eau, puis mélangez juste assez pour former une pâte (attention à ne pas trop pétrir).",
+      "Divisez la pâte en petites boules, disposez sur une plaque et enfournez 20 à 25 minutes à 180 °C (surveillez dès 15 min : ils doivent être compacts et fermes au toucher).",
+      "Roulez les beignets encore tièdes dans le mélange sucre-cannelle avant de déguster."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "pates-a-tarte-skyr",
+    "category": "recettes",
+    "title": "Pâtes à Tarte Légères au Skyr (2 Versions)",
+    "portions": "4 portions (1 fond de tarte)",
+    "macros": {
+      "kcal": "220 kcal (v1) / 315 kcal (v2)",
+      "p": "9 g (v1) / 10 g (v2)",
+      "g": "38 g (v1) / 38,5 g (v2)",
+      "l": "2,2 g (v1) / 11 g (v2)",
+      "estimated": true
+    },
+    "ingredients": {
+      "1ère version (sans huile)": [
+        "200 g de farine",
+        "100 g de skyr",
+        "1 œuf",
+        "1 pincée de sel",
+        "Ciboulette et persil séchés"
+      ],
+      "2e version (sans œuf, à l’huile d’olive)": [
+        "200 g de farine",
+        "150 g de skyr",
+        "2 c. à soupe d’huile d’olive",
+        "1 c. à soupe d’eau",
+        "Herbes de Provence"
+      ]
+    },
+    "steps": [
+      "Mélangez les ingrédients secs (farine, sel, herbes) dans un saladier ou le bol d’un robot.",
+      "Ajoutez le skyr et l’œuf (version 1) ou l’huile d’olive et l’eau (version 2). Pétrissez brièvement jusqu’à former une boule homogène.",
+      "Laissez reposer 15 à 30 minutes au frais avant d’étaler au rouleau entre deux feuilles de papier cuisson."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "pate-crepes-proteinees",
+    "category": "recettes",
+    "title": "Pâte à Crêpes Protéinées au Fromage Blanc",
+    "portions": "8 portions (8 crêpes)",
+    "macros": {
+      "kcal": "95 kcal (par crêpe)",
+      "p": "6,5 g",
+      "g": "10,5 g",
+      "l": "2,5 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "200 g de fromage blanc 0 % bien lisse",
+        "3 œufs (à température ambiante)",
+        "80 g de farine de blé T55",
+        "100 ml de lait demi-écrémé",
+        "1 c. à soupe de sucre (ou édulcorant équivalent)",
+        "1 pincée de sel",
+        "1 c. à café d’extrait de vanille (facultatif)"
+      ]
+    },
+    "steps": [
+      "Dans un saladier ou un blender, fouettez les œufs avec le fromage blanc 0 %, le sucre, le sel et l’extrait de vanille.",
+      "Incorporez la farine tamisée petit à petit en fouettant, puis délayez progressivement avec le lait demi-écrémé jusqu’à obtenir une pâte fluide sans grumeaux.",
+      "Faites cuire 8 crêpes fines dans une poêle chaude légèrement graissée."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "quatre-quarts-proteine",
+    "category": "recettes",
+    "title": "Quatre-Quarts Protéiné à la Whey Vanille",
+    "portions": "8 portions (8 tranches)",
+    "macros": {
+      "kcal": "245 kcal",
+      "p": "11 g",
+      "g": "21 g",
+      "l": "12 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients secs": [
+        "100 g de farine de blé T55 tamisée",
+        "60 g de whey protéine vanille",
+        "1 c. à café de levure chimique",
+        "1 pincée de sel fin"
+      ],
+      "Ingrédients humides": [
+        "3 œufs entiers (à température ambiante)",
+        "80 g de beurre doux fondu et tiédi",
+        "100 g de fromage blanc 0 %",
+        "80 g de sucre de canne",
+        "1 c. à café d’extrait de vanille"
+      ]
+    },
+    "steps": [
+      "Préchauffez le four à 175–180 °C et chemisez un moule à cake.",
+      "Fouettez les œufs avec le sucre de canne et l’extrait de vanille jusqu’à ce que le mélange blanchisse. Ajoutez le fromage blanc 0 % puis le beurre fondu tiédi.",
+      "Incorporez délicatement les ingrédients secs tamisés (farine, whey, levure chimique, sel) sans trop travailler la pâte.",
+      "Versez dans le moule et enfournez environ 30 à 35 minutes (vérifiez la cuisson avec la pointe d’un couteau sans dessécher la whey)."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "creme-tiramisu-allegee",
+    "category": "recettes",
+    "title": "Crème Légère pour Tiramisu",
+    "portions": "6 portions",
+    "macros": {
+      "kcal": "134 kcal",
+      "p": "10,7 g",
+      "g": "13,0 g",
+      "l": "4,3 g",
+      "estimated": false
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "400 g de fromage blanc 0 % (égoutté 10 min dans une passoire)",
+        "250 g de ricotta allégée égouttée",
+        "3 blancs d’œufs (à température ambiante)",
+        "50 g de sucre (30 g pour la crème, 20 g pour les blancs)",
+        "1 c. à café d’extrait de vanille",
+        "1 c. à soupe de jus de citron",
+        "1 pincée de sel fin"
+      ]
+    },
+    "steps": [
+      "Mélangez au fouet le fromage blanc 0 % bien égoutté, la ricotta égouttée, 30 g de sucre et l’extrait de vanille jusqu’à obtenir une crème lisse.",
+      "Montez les 3 blancs d’œufs en neige ferme avec la pincée de sel et le jus de citron, en serrant avec les 20 g de sucre restants à la fin.",
+      "Incorporez délicatement les blancs en neige à la crème fromage blanc-ricotta à l’aide d’une maryse. Réservez au frais au moins 4 heures."
+    ],
+    "notes": "Macros de la crème seule (ajouter les biscuits cuillère et le café selon le montage)."
+  },
+  {
+    "id": "gateau-semoule-proteine",
+    "category": "recettes",
+    "title": "Gâteau de Semoule Protéiné à la Vanille",
+    "portions": "4 portions",
+    "macros": {
+      "kcal": "240 kcal",
+      "p": "18 g",
+      "g": "29 g",
+      "l": "5 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "500 ml de lait demi-écrémé ou écrémé (ou lait végétal)",
+        "80 g de semoule fine de blé dur",
+        "200 g de fromage blanc 0 % bien égoutté",
+        "40 g de protéine whey vanille (~1,5 dose)",
+        "2 œufs entiers (calibre moyen)",
+        "30 g de sucre (ou édulcorant selon goût)",
+        "1 gousse de vanille (ou 2 c. à café d’extrait de vanille)",
+        "1 pincée de sel fin"
+      ]
+    },
+    "steps": [
+      "Préchauffez le four à 180 °C chaleur tournante. Fendez et grattez la gousse de vanille dans une casserole avec le lait, le sucre (ou édulcorant) et le sel. Portez à frémissement puis retirez la gousse.",
+      "Versez la semoule fine en pluie en fouettant constamment. Baissez sur feu moyen-doux et remuez 3 à 4 min à la spatule jusqu’à net épaississement. Retirez du feu.",
+      "Laissez tiédir 2 minutes. Incorporez les 2 œufs un à un en fouettant vigoureusement, puis ajoutez le fromage blanc 0 % et la whey vanille (jamais dans une semoule bouillante pour éviter que ça graine).",
+      "Versez dans un moule légèrement huilé (Ø 20 cm) et enfournez 18 à 22 min à 180 °C : le centre doit rester légèrement tremblotant.",
+      "Laissez refroidir au moins 15 minutes dans le moule avant de démouler. Servez tiède ou froid."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "glace-pistache-proteinee",
+    "category": "recettes",
+    "title": "Glace Pistache Protéinée Faible en Sucre",
+    "portions": "3 portions",
+    "macros": {
+      "kcal": "295 kcal",
+      "p": "19 g",
+      "g": "20 g",
+      "l": "15,5 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Base de glace à customiser": [
+        "300 g de fromage blanc 0 % bien froid",
+        "100 ml de lait demi-écrémé (ou lait d’amande)",
+        "30 g de whey vanille (1 dose)",
+        "2 c. à soupe de miel (ou sirop d’agave)",
+        "1 pincée de sel"
+      ],
+      "Garniture pistache": [
+        "60 g de pistaches non salées décortiquées concassées",
+        "2 c. à soupe de purée 100 % pistache (sans sucre ajouté)"
+      ]
+    },
+    "steps": [
+      "Dans un saladier, fouettez énergiquement le fromage blanc bien froid, le lait, la whey vanille, le miel et la pincée de sel pendant 1 à 2 minutes jusqu’à obtenir une base lisse.",
+      "Incorporez la purée de pistache et les pistaches concassées.",
+      "<strong>Prise au froid :</strong> Passez au Ninja Creami, ou versez dans une boîte hermétique au congélateur en grattant et remuant vigoureusement à la fourchette toutes les 45 minutes pendant les 3 premières heures."
+    ],
+    "notes": ""
+  },
+  {
+    "id": "zezetttes-dagnes",
+    "macro": "autres",
+    "category": "biscuits",
+    "title": "Zézettes d'Agnès",
+    "portions": "À définir (1 fournée)",
+    "macros": {
+      "kcal": "~135 kcal / 100 g (estim.)",
+      "p": "~2,2 g / 100 g",
+      "g": "~20 g / 100 g",
+      "l": "~5 g / 100 g",
+      "estimated": true
+    },
+    "ingredients": {
+      "Ingrédients": [
+        "25 cL de vin blanc",
+        "25 cL d’huile d’arachide",
+        "2 sachets de sucre vanillé",
+        "850 g de farine",
+        "25 cL de sucre semoule",
+        "1 sachet de levure Alsa",
+        "Sucre (pour l’enrobage avant cuisson)"
+      ]
+    },
+    "steps": [
+      "Bien mélanger le vin blanc, le sucre vanillé et l’huile.",
+      "Tamiser la farine, le sucre et la levure par-dessus ce mélange. Former la pâte puis façonner les zézettes.",
+      "Avant de passer les zézettes au four, les rouler dans du sucre.",
+      "Cuisson : 20 minutes à 160 °C."
+    ],
+    "notes": ""
+  }
+];
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        let activeId = RECIPES[0].id;
+
+        if (window.location.hash && window.location.hash.length > 1) {
+            const candidate = decodeURIComponent(window.location.hash.slice(1));
+            if (RECIPES.some(r => r.id === candidate)) {
+                activeId = candidate;
+            }
+        }
+
+        function getRecipeMacro(recipe) {
+            return recipe.macro || 'johan';
+        }
+
+        function toggleMacroCollapse(btn) {
+            const section = btn.closest('.macro-section');
+            const body = section.querySelector('.macro-body');
+            const chevron = btn.querySelector('.macro-chevron');
+            const isHidden = body.style.display === 'none';
+            body.style.display = isHidden ? '' : 'none';
+            if (chevron) chevron.textContent = isHidden ? '▾' : '▸';
+        }
+
+        function buildMenu() {
+            const johanPlats = RECIPES.filter(r => getRecipeMacro(r) === 'johan' && r.category === 'plats');
+            const johanDesserts = RECIPES.filter(r => getRecipeMacro(r) === 'johan' && r.category === 'recettes');
+            const autresPlats = RECIPES.filter(r => getRecipeMacro(r) === 'autres' && r.category === 'plats');
+            const autresDesserts = RECIPES.filter(r => getRecipeMacro(r) === 'autres' && r.category === 'recettes');
+            const autresBiscuits = RECIPES.filter(r => getRecipeMacro(r) === 'autres' && r.category === 'biscuits');
+
+            const johanTotal = johanPlats.length + johanDesserts.length;
+            const autresTotal = autresPlats.length + autresDesserts.length + autresBiscuits.length;
+
+            document.getElementById('recipeTotalLabel').innerHTML = `${RECIPES.length} recettes &bull; Macros par portion`;
+            document.getElementById('countJohan').textContent = johanTotal;
+            document.getElementById('countPlats').textContent = johanPlats.length;
+            document.getElementById('countRecettes').textContent = johanDesserts.length;
+
+            document.getElementById('countAutres').textContent = autresTotal;
+            document.getElementById('countAutresPlats').textContent = autresPlats.length;
+            document.getElementById('countAutresDesserts').textContent = autresDesserts.length;
+            document.getElementById('countAutresBiscuits').textContent = autresBiscuits.length;
+
+            renderCategoryList('listPlats', johanPlats);
+            renderCategoryList('listRecettes', johanDesserts);
+
+            document.getElementById('sidebarAutresEmpty').style.display = autresTotal === 0 ? '' : 'none';
+            document.getElementById('autresPlatsBlock').style.display = autresPlats.length > 0 ? '' : 'none';
+            document.getElementById('autresDessertsBlock').style.display = autresDesserts.length > 0 ? '' : 'none';
+            document.getElementById('autresBiscuitsBlock').style.display = autresBiscuits.length > 0 ? '' : 'none';
+            renderCategoryList('listAutresPlats', autresPlats);
+            renderCategoryList('listAutresDesserts', autresDesserts);
+            renderCategoryList('listAutresBiscuits', autresBiscuits);
+        }
+
+        function renderCategoryList(ulId, items) {
+            const ul = document.getElementById(ulId);
+            ul.innerHTML = '';
+
+            items.forEach(item => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = '#' + encodeURIComponent(item.id);
+                a.className = 'recipe-nav-link' + (item.id === activeId ? ' active' : '');
+                a.dataset.id = item.id;
+
+                const ingText = Object.values(item.ingredients).flat().join(' ');
+                a.dataset.search = (item.title + ' ' + ingText).toLowerCase();
+
+                const kcalShort = item.macros.kcal.split(' ')[0] + ' kcal';
+                a.innerHTML = `<span>${escapeHtml(item.title)}</span><span class="nav-kcal">${escapeHtml(kcalShort)}</span>`;
+
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    selectRecipe(item.id);
+                });
+
+                li.appendChild(a);
+                ul.appendChild(li);
+            });
+        }
+
+        function selectRecipe(id) {
+            const recipe = RECIPES.find(r => r.id === id) || RECIPES[0];
+            activeId = recipe.id;
+            history.replaceState(null, '', '#' + encodeURIComponent(recipe.id));
+            document.title = `${recipe.title} — Carnet de Recettes`;
+
+            document.querySelectorAll('.recipe-nav-link').forEach(link => {
+                link.classList.toggle('active', link.dataset.id === activeId);
+            });
+
+            document.getElementById('breadcrumbCategory').textContent =
+                'Catégorie : ' + (recipe.category === 'plats' ? 'Plats' : (recipe.category === 'biscuits' ? 'Biscuits' : 'Desserts'));
+
+            const groups = Object.entries(recipe.ingredients);
+            const showGroupTitle = groups.length > 1;
+            const ingredientsHtml = groups.map(([groupName, list]) => `
+                <div class="ingredient-group">
+                    ${showGroupTitle ? `<h3 class="ingredient-group-title">${escapeHtml(groupName)}</h3>` : ''}
+                    <ul class="ingredients-list" style="grid-template-rows: repeat(${Math.max(1, Math.ceil(list.length / 2))}, auto);">
+                        ${list.map(ing => `<li>${escapeHtml(ing)}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+
+            const stepsHtml = recipe.steps.map(step => `<li>${step}</li>`).join('');
+
+            const macroNoteHtml = recipe.macros.estimated
+                ? `<div class="macro-note">* Macros (P / G / L) complétées par estimation nutritionnelle standard sur la base des ingrédients indiqués.</div>`
+                : '';
+
+            const notesHtml = recipe.notes
+                ? `<aside class="recipe-notes"><strong>Notes &amp; Accompagnements :</strong> ${escapeHtml(recipe.notes)}</aside>`
+                : '';
+
+            document.getElementById('recipeCard').innerHTML = `
+                <header class="recipe-header">
+                    <div class="portions-banner">Portions : ${escapeHtml(recipe.portions)}</div>
+                    <h1 class="recipe-title font-script">${escapeHtml(recipe.title)}</h1>
+                    <div class="macros-grid">
+                        <div class="macro-item">
+                            <span class="macro-label">Énergie / portion</span>
+                            <span class="macro-value kcal">${escapeHtml(recipe.macros.kcal)}</span>
+                        </div>
+                        <div class="macro-item">
+                            <span class="macro-label">Protéines</span>
+                            <span class="macro-value">${escapeHtml(recipe.macros.p)}</span>
+                        </div>
+                        <div class="macro-item">
+                            <span class="macro-label">Glucides</span>
+                            <span class="macro-value">${escapeHtml(recipe.macros.g)}</span>
+                        </div>
+                        <div class="macro-item">
+                            <span class="macro-label">Lipides</span>
+                            <span class="macro-value">${escapeHtml(recipe.macros.l)}</span>
+                        </div>
+                        ${macroNoteHtml}
+                    </div>
+                </header>
+
+                <div class="recipe-body">
+                    <section>
+                        <h2 class="section-heading font-script">Ingrédients</h2>
+                        ${ingredientsHtml}
+                    </section>
+
+                    <section>
+                        <h2 class="section-heading font-script">Préparation</h2>
+                        <ol class="steps-list">
+                            ${stepsHtml}
+                        </ol>
+                    </section>
+                </div>
+
+                ${notesHtml}
+            `;
+        }
+
+        document.getElementById('recipeSearch').addEventListener('input', function () {
+            const query = this.value.trim().toLowerCase();
+            document.querySelectorAll('.macro-section').forEach(section => {
+                const blocks = section.querySelectorAll('.category-block');
+                let sectionVisible = 0;
+                blocks.forEach(block => {
+                    const links = block.querySelectorAll('.recipe-nav-link');
+                    if (links.length === 0) return;
+                    let visibleCount = 0;
+                    links.forEach(link => {
+                        const match = (link.dataset.search || '').includes(query);
+                        link.parentElement.style.display = match ? '' : 'none';
+                        if (match) visibleCount++;
+                    });
+                    block.style.display = visibleCount > 0 ? '' : 'none';
+                    sectionVisible += visibleCount;
+                });
+                const emptyNotice = section.querySelector('.macro-empty');
+                if (emptyNotice) {
+                    const isEmptyMacro = section.dataset.macro === 'autres' && section.querySelectorAll('.recipe-nav-link').length === 0;
+                    emptyNotice.style.display = isEmptyMacro ? '' : 'none';
+                }
+                section.style.display = (sectionVisible > 0 || !query) ? '' : 'none';
+            });
+        });
+
+        buildMenu();
+        selectRecipe(activeId);
+
+        function applyPrintVarsToElement(el, vars) {
+            if (!el || !vars) return;
+            for (const [k, v] of Object.entries(vars)) {
+                el.style.setProperty(k, v);
+            }
+        }
+
+        // Gamme fluide du plus aéré (recettes courtes) au plus compact (recettes très longues)
+        const ONE_PAGE_PRESETS = [
+            { // 0 - Très aéré
+                '--p-pad-y': '8.5mm', '--p-fs': '10pt', '--p-lh': '1.48',
+                '--p-title-fs': '24pt', '--p-title-mb': '7pt', '--p-port-mb': '5pt',
+                '--p-hdr-pb': '8pt', '--p-hdr-mb': '9pt', '--p-mac-pad': '6pt 8pt',
+                '--p-sec-mt': '9pt', '--p-h2-fs': '18pt', '--p-h2-mb': '5pt',
+                '--p-grp-mb': '6pt', '--p-ing-gap': '3.5pt', '--p-step-gap': '7.5pt',
+                '--p-step-pl': '20pt', '--p-badge-sz': '13.5pt', '--p-notes-mt': '9pt', '--p-notes-pad': '6pt 8pt'
+            },
+            { // 1 - Aéré
+                '--p-pad-y': '7.5mm', '--p-fs': '9.3pt', '--p-lh': '1.42',
+                '--p-title-fs': '22pt', '--p-title-mb': '6pt', '--p-port-mb': '4pt',
+                '--p-hdr-pb': '6.5pt', '--p-hdr-mb': '7.5pt', '--p-mac-pad': '5pt 7pt',
+                '--p-sec-mt': '7.5pt', '--p-h2-fs': '16.5pt', '--p-h2-mb': '4.5pt',
+                '--p-grp-mb': '5pt', '--p-ing-gap': '2.8pt', '--p-step-gap': '6pt',
+                '--p-step-pl': '19pt', '--p-badge-sz': '12.5pt', '--p-notes-mt': '7.5pt', '--p-notes-pad': '5pt 7pt'
+            },
+            { // 2 - Confortable
+                '--p-pad-y': '7mm', '--p-fs': '8.7pt', '--p-lh': '1.36',
+                '--p-title-fs': '20.5pt', '--p-title-mb': '5pt', '--p-port-mb': '3.5pt',
+                '--p-hdr-pb': '5.5pt', '--p-hdr-mb': '6.5pt', '--p-mac-pad': '4.5pt 6pt',
+                '--p-sec-mt': '6pt', '--p-h2-fs': '15.5pt', '--p-h2-mb': '3.8pt',
+                '--p-grp-mb': '4.5pt', '--p-ing-gap': '2.2pt', '--p-step-gap': '5pt',
+                '--p-step-pl': '18pt', '--p-badge-sz': '12pt', '--p-notes-mt': '6.5pt', '--p-notes-pad': '4.5pt 6.5pt'
+            },
+            { // 3 - Standard équilibré
+                '--p-pad-y': '6.5mm', '--p-fs': '8.2pt', '--p-lh': '1.30',
+                '--p-title-fs': '19pt', '--p-title-mb': '4.5pt', '--p-port-mb': '3pt',
+                '--p-hdr-pb': '4.5pt', '--p-hdr-mb': '5.5pt', '--p-mac-pad': '3.8pt 5.5pt',
+                '--p-sec-mt': '5pt', '--p-h2-fs': '14.5pt', '--p-h2-mb': '3pt',
+                '--p-grp-mb': '3.5pt', '--p-ing-gap': '1.8pt', '--p-step-gap': '4pt',
+                '--p-step-pl': '17pt', '--p-badge-sz': '11.5pt', '--p-notes-mt': '5.5pt', '--p-notes-pad': '4pt 6pt'
+            },
+            { // 4 - Dense
+                '--p-pad-y': '6mm', '--p-fs': '7.7pt', '--p-lh': '1.25',
+                '--p-title-fs': '17.5pt', '--p-title-mb': '3.5pt', '--p-port-mb': '2.5pt',
+                '--p-hdr-pb': '4pt', '--p-hdr-mb': '4.5pt', '--p-mac-pad': '3.2pt 5pt',
+                '--p-sec-mt': '4pt', '--p-h2-fs': '13.5pt', '--p-h2-mb': '2.5pt',
+                '--p-grp-mb': '3pt', '--p-ing-gap': '1.4pt', '--p-step-gap': '3.2pt',
+                '--p-step-pl': '16pt', '--p-badge-sz': '10.8pt', '--p-notes-mt': '4.5pt', '--p-notes-pad': '3.5pt 5.5pt'
+            },
+            { // 5 - Compact
+                '--p-pad-y': '5.5mm', '--p-fs': '7.2pt', '--p-lh': '1.20',
+                '--p-title-fs': '16pt', '--p-title-mb': '3pt', '--p-port-mb': '2pt',
+                '--p-hdr-pb': '3.2pt', '--p-hdr-mb': '4pt', '--p-mac-pad': '2.8pt 4.5pt',
+                '--p-sec-mt': '3.5pt', '--p-h2-fs': '12.5pt', '--p-h2-mb': '2pt',
+                '--p-grp-mb': '2.2pt', '--p-ing-gap': '1pt', '--p-step-gap': '2.5pt',
+                '--p-step-pl': '15pt', '--p-badge-sz': '10pt', '--p-notes-mt': '3.8pt', '--p-notes-pad': '3pt 5pt'
+            },
+            { // 6 - Ultra-compact
+                '--p-pad-y': '5mm', '--p-fs': '6.8pt', '--p-lh': '1.16',
+                '--p-title-fs': '15pt', '--p-title-mb': '2.5pt', '--p-port-mb': '1.8pt',
+                '--p-hdr-pb': '2.8pt', '--p-hdr-mb': '3.2pt', '--p-mac-pad': '2.4pt 4pt',
+                '--p-sec-mt': '3pt', '--p-h2-fs': '11.8pt', '--p-h2-mb': '1.8pt',
+                '--p-grp-mb': '1.8pt', '--p-ing-gap': '0.8pt', '--p-step-gap': '2pt',
+                '--p-step-pl': '14pt', '--p-badge-sz': '9.5pt', '--p-notes-mt': '3pt', '--p-notes-pad': '2.5pt 4.5pt'
+            }
+        ];
+
+        const layoutCache = new Map();
+        const selectedBatchIds = new Set();
+        let isBatchViewOpen = false;
+        let batchPrintPending = false;
+
+        function computeRecipeLayout(recipe) {
+            if (layoutCache.has(recipe.id)) {
+                return layoutCache.get(recipe.id);
+            }
+
+            const probe = document.createElement('div');
+            probe.className = 'print-half';
+            probe.style.cssText = 'position:fixed;left:-9999px;top:0;height:auto;overflow:visible;visibility:hidden;pointer-events:none;';
+            document.body.appendChild(probe);
+
+            const ruler = document.createElement('div');
+            ruler.style.cssText = 'position:fixed;visibility:hidden;height:207mm;width:1px;left:0;top:0;';
+            document.body.appendChild(ruler);
+            const maxHalfTotalHeight = ruler.getBoundingClientRect().height;
+            document.body.removeChild(ruler);
+
+            const groups = Object.entries(recipe.ingredients);
+            const showGroupTitle = groups.length > 1;
+            const macroNoteHtml = recipe.macros.estimated
+                ? `<div class="macro-note">* Macros (P / G / L) complétées par estimation nutritionnelle standard sur la base des ingrédients indiqués.</div>`
+                : '';
+
+            const headerHtml = `
+                <header class="recipe-header">
+                    <div class="portions-banner">Portions : ${escapeHtml(recipe.portions)}</div>
+                    <h1 class="recipe-title">${escapeHtml(recipe.title)}</h1>
+                    <div class="macros-grid">
+                        <div class="macro-item">
+                            <span class="macro-label">Énergie / portion</span>
+                            <span class="macro-value kcal">${escapeHtml(recipe.macros.kcal)}</span>
+                        </div>
+                        <div class="macro-item">
+                            <span class="macro-label">Protéines</span>
+                            <span class="macro-value">${escapeHtml(recipe.macros.p)}</span>
+                        </div>
+                        <div class="macro-item">
+                            <span class="macro-label">Glucides</span>
+                            <span class="macro-value">${escapeHtml(recipe.macros.g)}</span>
+                        </div>
+                        <div class="macro-item">
+                            <span class="macro-label">Lipides</span>
+                            <span class="macro-value">${escapeHtml(recipe.macros.l)}</span>
+                        </div>
+                        ${macroNoteHtml}
+                    </div>
+                </header>
+            `;
+
+            const ingredientsHtml = groups.map(([groupName, list]) => `
+                <div class="ingredient-group">
+                    ${showGroupTitle ? `<h3 class="ingredient-group-title">${escapeHtml(groupName)}</h3>` : ''}
+                    <ul class="ingredients-list" style="grid-template-rows: repeat(${Math.max(1, Math.ceil(list.length / 2))}, auto);">
+                        ${list.map(ing => `<li>${escapeHtml(ing)}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+
+            const stepItems = recipe.steps.map((s, idx) => `<li data-step="${idx + 1}">${s}</li>`);
+            const notesHtml = recipe.notes
+                ? `<aside class="recipe-notes"><strong>Notes &amp; Accompagnements :</strong> ${escapeHtml(recipe.notes)}</aside>`
+                : '';
+
+            const fullHtml = headerHtml +
+                `<h2 class="section-heading">Ingrédients</h2>` + ingredientsHtml +
+                `<h2 class="section-heading">Préparation</h2>` +
+                `<ol class="steps-list">${stepItems.join('')}</ol>` +
+                notesHtml;
+
+            let result = null;
+
+            for (const preset of ONE_PAGE_PRESETS) {
+                applyPrintVarsToElement(probe, preset);
+                probe.innerHTML = fullHtml;
+                if (probe.getBoundingClientRect().height <= maxHalfTotalHeight) {
+                    result = {
+                        id: recipe.id,
+                        pages: 1,
+                        preset,
+                        leftHtml: fullHtml,
+                        rightHtml: ''
+                    };
+                    break;
+                }
+            }
+
+            if (!result) {
+                const twoPageCandidates = [ONE_PAGE_PRESETS[0], ONE_PAGE_PRESETS[1], ONE_PAGE_PRESETS[2], ONE_PAGE_PRESETS[3]];
+                let bestSplit = null;
+
+                for (const preset of twoPageCandidates) {
+                    applyPrintVarsToElement(probe, preset);
+                    const baseLeft = headerHtml + `<h2 class="section-heading">Ingrédients</h2>` + ingredientsHtml;
+                    let splitIdx = 0;
+
+                    for (let i = 0; i < stepItems.length; i++) {
+                        probe.innerHTML = baseLeft +
+                            `<h2 class="section-heading">Préparation</h2>` +
+                            `<ol class="steps-list">${stepItems.slice(0, i + 1).join('')}</ol>`;
+                        if (probe.getBoundingClientRect().height <= maxHalfTotalHeight) {
+                            splitIdx = i + 1;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    const rightSteps = stepItems.slice(splitIdx);
+                    const rightHtml =
+                        (rightSteps.length ? `<h2 class="section-heading" style="margin-top:0;">${splitIdx > 0 ? 'Préparation (suite)' : 'Préparation'}</h2><ol class="steps-list">${rightSteps.join('')}</ol>` : '') +
+                        notesHtml;
+
+                    probe.innerHTML = rightHtml;
+                    const rightHeight = probe.getBoundingClientRect().height;
+
+                    if (rightHeight <= maxHalfTotalHeight && rightHeight >= maxHalfTotalHeight * 0.52) {
+                        bestSplit = { preset, baseLeft, splitIdx, rightHtml };
+                        break;
+                    }
+                    if (!bestSplit && rightHeight <= maxHalfTotalHeight) {
+                        bestSplit = { preset, baseLeft, splitIdx, rightHtml };
+                    }
+                }
+
+                if (bestSplit) {
+                    const leftHtml = bestSplit.splitIdx > 0
+                        ? bestSplit.baseLeft + `<h2 class="section-heading">Préparation</h2><ol class="steps-list">${stepItems.slice(0, bestSplit.splitIdx).join('')}</ol>`
+                        : bestSplit.baseLeft;
+                    result = {
+                        id: recipe.id,
+                        pages: 2,
+                        preset: bestSplit.preset,
+                        leftHtml,
+                        rightHtml: bestSplit.rightHtml
+                    };
+                } else {
+                    result = {
+                        id: recipe.id,
+                        pages: 2,
+                        preset: ONE_PAGE_PRESETS[3],
+                        leftHtml: headerHtml + `<h2 class="section-heading">Ingrédients</h2>` + ingredientsHtml,
+                        rightHtml: `<h2 class="section-heading" style="margin-top:0;">Préparation</h2><ol class="steps-list">${stepItems.join('')}</ol>` + notesHtml
+                    };
+                }
+            }
+
+            document.body.removeChild(probe);
+            layoutCache.set(recipe.id, result);
+            return result;
+        }
+
+        function createSheetElement(leftSlot, rightSlot) {
+            const sheet = document.createElement('div');
+            sheet.className = 'print-sheet';
+
+            const leftEl = document.createElement('div');
+            leftEl.className = 'print-half print-half-left';
+            if (leftSlot) {
+                applyPrintVarsToElement(leftEl, leftSlot.preset);
+                leftEl.innerHTML = leftSlot.html;
+            }
+
+            const rightEl = document.createElement('div');
+            rightEl.className = 'print-half print-half-right';
+            if (rightSlot) {
+                applyPrintVarsToElement(rightEl, rightSlot.preset);
+                rightEl.innerHTML = rightSlot.html;
+            }
+
+            sheet.appendChild(leftEl);
+            sheet.appendChild(rightEl);
+            return sheet;
+        }
+
+        function buildSinglePrint() {
+            const recipe = RECIPES.find(r => r.id === activeId) || RECIPES[0];
+            const layout = computeRecipeLayout(recipe);
+            const container = document.getElementById('printContainer');
+            container.innerHTML = '';
+
+            const leftSlot = { html: layout.leftHtml, preset: layout.preset };
+            const rightSlot = layout.pages === 2 ? { html: layout.rightHtml, preset: layout.preset } : null;
+            container.appendChild(createSheetElement(leftSlot, rightSlot));
+
+            const badgeEl = document.getElementById('printFitBadge');
+            if (badgeEl) {
+                badgeEl.textContent = layout.pages === 1
+                    ? 'Aperçu calibre : 1 page A5 (gauche)'
+                    : 'Aperçu calibre : 2 pages A5 (gauche + droite)';
+            }
+        }
+
+        function getBatchMode() {
+            const checked = document.querySelector('input[name="batchMode"]:checked');
+            return checked ? checked.value : 'one-per-page';
+        }
+
+        function computeBatchSheets(layouts, mode) {
+            const sheets = [];
+            if (mode === 'one-per-page') {
+                for (const l of layouts) {
+                    sheets.push({
+                        left: { html: l.leftHtml, preset: l.preset },
+                        right: l.pages === 2 ? { html: l.rightHtml, preset: l.preset } : null
+                    });
+                }
+            } else {
+                // Mode "Économiser le papier" :
+                // - Toute recette de 2 A5 occupe TOUJOURS sa propre feuille A4 complète (gauche + droite)
+                // - Les recettes de 1 A5 sont appariées 2 par 2 sur une même feuille A4 (gauche + droite)
+                let pendingSingle = null;
+                for (const l of layouts) {
+                    if (l.pages === 2) {
+                        sheets.push({
+                            left: { html: l.leftHtml, preset: l.preset },
+                            right: { html: l.rightHtml, preset: l.preset }
+                        });
+                    } else {
+                        const slot = { html: l.leftHtml, preset: l.preset };
+                        if (!pendingSingle) {
+                            pendingSingle = slot;
+                        } else {
+                            sheets.push({ left: pendingSingle, right: slot });
+                            pendingSingle = null;
+                        }
+                    }
+                }
+                if (pendingSingle) {
+                    sheets.push({ left: pendingSingle, right: null });
+                }
+            }
+            return sheets;
+        }
+
+        function buildBatchPrint() {
+            const selectedRecipes = RECIPES.filter(r => selectedBatchIds.has(r.id));
+            const layouts = selectedRecipes.map(r => computeRecipeLayout(r));
+            const sheets = computeBatchSheets(layouts, getBatchMode());
+
+            const container = document.getElementById('printContainer');
+            container.innerHTML = '';
+            for (const s of sheets) {
+                container.appendChild(createSheetElement(s.left, s.right));
+            }
+            return sheets.length;
+        }
+
+        function renderBatchChecklists() {
+            const johanPlats = RECIPES.filter(r => getRecipeMacro(r) === 'johan' && r.category === 'plats');
+            const johanDesserts = RECIPES.filter(r => getRecipeMacro(r) === 'johan' && r.category === 'recettes');
+            const autresPlats = RECIPES.filter(r => getRecipeMacro(r) === 'autres' && r.category === 'plats');
+            const autresDesserts = RECIPES.filter(r => getRecipeMacro(r) === 'autres' && r.category === 'recettes');
+            const autresBiscuits = RECIPES.filter(r => getRecipeMacro(r) === 'autres' && r.category === 'biscuits');
+            const autresTotal = autresPlats.length + autresDesserts.length + autresBiscuits.length;
+
+            fillBatchGroup('batchListPlats', johanPlats);
+            fillBatchGroup('batchListRecettes', johanDesserts);
+
+            document.getElementById('batchCountAutres').textContent = autresTotal;
+            document.getElementById('batchAutresEmpty').style.display = autresTotal === 0 ? '' : 'none';
+            document.getElementById('batchAutresContent').style.display = autresTotal > 0 ? '' : 'none';
+            document.getElementById('batchAutresPlatsGroup').style.display = autresPlats.length > 0 ? '' : 'none';
+            document.getElementById('batchAutresDessertsGroup').style.display = autresDesserts.length > 0 ? '' : 'none';
+            document.getElementById('batchAutresBiscuitsGroup').style.display = autresBiscuits.length > 0 ? '' : 'none';
+            fillBatchGroup('batchListAutresPlats', autresPlats);
+            fillBatchGroup('batchListAutresDesserts', autresDesserts);
+            fillBatchGroup('batchListAutresBiscuits', autresBiscuits);
+
+            updateBatchSummary();
+        }
+
+        function setMacroBatchSelection(macroKey, checked) {
+            RECIPES.forEach(r => {
+                if (getRecipeMacro(r) === macroKey) {
+                    if (checked) selectedBatchIds.add(r.id);
+                    else selectedBatchIds.delete(r.id);
+                }
+            });
+            renderBatchChecklists();
+        }
+
+        function fillBatchGroup(containerId, items) {
+            const el = document.getElementById(containerId);
+            el.innerHTML = '';
+
+            items.forEach(item => {
+                const layout = computeRecipeLayout(item);
+                const isChecked = selectedBatchIds.has(item.id);
+                const label = document.createElement('label');
+                label.className = 'batch-item' + (isChecked ? ' checked' : '');
+                label.dataset.id = item.id;
+
+                label.innerHTML = `
+                    <span class="batch-item-left">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} value="${escapeHtml(item.id)}">
+                        <span class="batch-item-title">${escapeHtml(item.title)}</span>
+                    </span>
+                    <span class="size-pill ${layout.pages === 2 ? 'two-pages' : ''}">${layout.pages} A5</span>
+                `;
+
+                const cb = label.querySelector('input[type="checkbox"]');
+                cb.addEventListener('change', () => {
+                    if (cb.checked) {
+                        selectedBatchIds.add(item.id);
+                        label.classList.add('checked');
+                    } else {
+                        selectedBatchIds.delete(item.id);
+                        label.classList.remove('checked');
+                    }
+                    updateBatchSummary();
+                });
+
+                el.appendChild(label);
+            });
+        }
+
+        function setBatchSelection(scope) {
+            if (scope === 'all') {
+                RECIPES.forEach(r => selectedBatchIds.add(r.id));
+            } else if (scope === 'none') {
+                selectedBatchIds.clear();
+            } else if (scope === 'plats') {
+                RECIPES.forEach(r => { if (r.category === 'plats') selectedBatchIds.add(r.id); });
+            } else if (scope === 'recettes' || scope === 'desserts') {
+                RECIPES.forEach(r => { if (r.category === 'recettes') selectedBatchIds.add(r.id); });
+            }
+
+            document.querySelectorAll('.batch-item').forEach(label => {
+                const id = label.dataset.id;
+                const checked = selectedBatchIds.has(id);
+                label.classList.toggle('checked', checked);
+                const cb = label.querySelector('input[type="checkbox"]');
+                if (cb) cb.checked = checked;
+            });
+            updateBatchSummary();
+        }
+
+        function updateBatchSummary() {
+            const mode = getBatchMode();
+            document.getElementById('optCardOnePerPage').classList.toggle('selected', mode === 'one-per-page');
+            document.getElementById('optCardSavePaper').classList.toggle('selected', mode === 'save-paper');
+
+            const selectedRecipes = RECIPES.filter(r => selectedBatchIds.has(r.id));
+            const layouts = selectedRecipes.map(r => computeRecipeLayout(r));
+            const sheets = computeBatchSheets(layouts, mode);
+
+            const nRec = selectedRecipes.length;
+            const nSheets = sheets.length;
+            const nTwoA5 = layouts.filter(l => l.pages === 2).length;
+
+            document.getElementById('sidebarBatchCount').textContent = nRec;
+            const summaryEl = document.getElementById('batchSummary');
+            const detailTwo = nTwoA5 > 0 ? ` (dont ${nTwoA5} en 2 A5)` : '';
+            summaryEl.innerHTML = `<strong>${nRec} recette${nRec > 1 ? 's' : ''} sélectionnée${nRec > 1 ? 's' : ''}</strong>${detailTwo} &bull; <strong>${nSheets} feuille${nSheets > 1 ? 's' : ''} A4 paysage</strong>`;
+
+            document.getElementById('btnPrintBatch').disabled = (nRec === 0);
+        }
+
+        function toggleBatchView(open) {
+            isBatchViewOpen = open;
+            document.getElementById('singleView').style.display = open ? 'none' : '';
+            document.getElementById('batchView').style.display = open ? '' : 'none';
+            document.getElementById('btnOpenBatch').classList.toggle('active', open);
+            if (open) {
+                renderBatchChecklists();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function prepareAndPrint() {
+            batchPrintPending = false;
+            buildSinglePrint();
+            window.print();
+        }
+
+        function prepareBatchPrint() {
+            if (selectedBatchIds.size === 0) return;
+            batchPrintPending = true;
+            buildBatchPrint();
+            window.print();
+        }
+
+        window.addEventListener('beforeprint', () => {
+            if (batchPrintPending) return;
+            if (isBatchViewOpen && selectedBatchIds.size > 0) {
+                buildBatchPrint();
+            } else {
+                buildSinglePrint();
+            }
+        });
+
+        window.addEventListener('afterprint', () => {
+            batchPrintPending = false;
+        });
+
+        // Revenir automatiquement sur la vue recette si on clique une recette dans le menu latéral
+        const _origSelectRecipe = selectRecipe;
+        selectRecipe = function(id) {
+            _origSelectRecipe(id);
+            if (isBatchViewOpen) {
+                toggleBatchView(false);
+            }
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(buildSinglePrint);
+            } else {
+                buildSinglePrint();
+            }
+        };
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                layoutCache.clear();
+                buildSinglePrint();
+            });
+        } else {
+            buildSinglePrint();
+        }
+    </script>
+</body>
+</html>
